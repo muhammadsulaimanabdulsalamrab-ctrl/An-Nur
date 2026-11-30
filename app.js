@@ -3,10 +3,25 @@ let BM = JSON.parse(localStorage.getItem('annur_bm') || '[]');
 let REC = localStorage.getItem('annur_rec') || 'Alafasy_128kbps';
 let FILT = 'all';
 let AUD = null, AUDID = null;
+let PLAY_QUEUE = [], PLAY_INDEX = -1, PLAY_SESSION = 0;
+let PLAY_REQUEST = 0;
+let PLAY_CONTINUOUS = false;
+let CONTINUE_NEXT_SURAH = localStorage.getItem('annur_continuous') !== 'false';
+let REPEAT_MODE = localStorage.getItem('annur_repeat_mode') || (localStorage.getItem('annur_repeat_surah') === 'true' ? 'surah' : 'off');
+if (!['off', 'ayah', 'surah'].includes(REPEAT_MODE)) REPEAT_MODE = 'off';
+let AUTO_SCROLL_AUDIO = localStorage.getItem('annur_audio_scroll') !== 'false';
+let PLAY_MODE = 'single';
+let LOOP_SURAH = 0, LOOP_START = 1, LOOP_END = 1;
+let AUDIO_RATE = parseFloat(localStorage.getItem('annur_audio_rate') || '1');
+let PRELOAD_AUD = null, PRELOAD_URL = '';
 let STYPE = 'all';
 let STM = null;
 let CID = 0;
 let SURAH_CACHE = {};
+let QURAN_SEARCH_READY = null;
+let QURAN_SEARCH_INDEX = [];
+let QURAN_SEARCH_DB = null;
+let SEARCH_SEQUENCE = 0;
 let FONT_SIZE = parseInt(localStorage.getItem('annur_fs') || '18');
 let TASBIH = parseInt(localStorage.getItem('annur_tas') || '0');
 let TASBIH_TARGET = parseInt(localStorage.getItem('annur_tas_t') || '33');
@@ -14,12 +29,15 @@ let TASBIH_DHIKR = localStorage.getItem('annur_tas_d') || 'سُبْحَانَ ا
 let TASBIH_TR = localStorage.getItem('annur_tas_tr') || 'SubhanAllah — Glory be to Allah';
 let ACTIVE_SURAH_TRANSLATION = parseInt(localStorage.getItem('annur_surah_translation') || '20', 10);
 let SURAH_TRANSLATION_CACHE = {};
+let SURAH_OPEN_SEQUENCE = 0;
+let OPEN_SURAH = 0;
 
 const QURAN_VERSES = typeof FULL_QURAN !== 'undefined' && Array.isArray(FULL_QURAN) && FULL_QURAN.length
   ? FULL_QURAN
   : AYAT;
 const SURAH_META = new Map(SURAHS.map((surah) => [surah.num, surah]));
 const VERSE_LOOKUP = new Map(QURAN_VERSES.map((verse) => [`${verse.s}:${verse.a}`, verse]));
+const AYAH_AUDIO_NUMBER = new Map(QURAN_VERSES.map((verse, index) => [`${verse.s}:${verse.a}`, index + 1]));
 
 const SURAH_TRANSLATIONS = [
   { id: 20, label: 'English', source: 'Saheeh International' },
@@ -37,11 +55,29 @@ const STORIES_DATA = typeof STORIES_LONG !== 'undefined' && Array.isArray(STORIE
   : STORIES;
 
 const RECITERS = [
-  { id: 'Alafasy_128kbps', name: 'Alafasy' },
-  { id: 'Abdul_Basit_Murattal_192kbps', name: 'Abdul Basit' },
-  { id: 'Maher_AlMuaiqly_128kbps', name: 'Maher' },
-  { id: 'Minshawi_Murattal_128kbps', name: 'Minshawi' }
+  { id: 'ar.alafasy', name: 'Mishary Alafasy', style: 'Murattal', bitrate: 128 },
+  { id: 'ar.abdulbasit', name: 'Abdul Basit', style: 'Murattal', bitrate: 192 },
+  { id: 'ar.minshawi', name: 'Al-Minshawi', style: 'Murattal', bitrate: 128 },
+  { id: 'ar.husary', name: 'Mahmoud Al-Husary', style: 'Murattal', bitrate: 128 },
+  { id: 'ar.sudais', name: 'Abdurrahmaan As-Sudais', style: 'Murattal', bitrate: 192 },
+  { id: 'ar.shuraim', name: 'Saud Al-Shuraim', style: 'Murattal', bitrate: 128 },
+  { id: 'ar.mahermuaiqly', name: 'Maher Al-Muaiqly', style: 'Murattal', bitrate: 128 },
+  { id: 'ar.hudhaify', name: 'Ali Al-Hudhaify', style: 'Murattal', bitrate: 128 },
+  { id: 'ar.ajamy', name: 'Ahmed Al-Ajamy', style: 'Murattal', bitrate: 128 },
+  { id: 'ar.abdulbasitmujawwad', name: 'Abdul Basit', style: 'Mujawwad', bitrate: 192 },
+  { id: 'ar.minshawimujawwad', name: 'Al-Minshawi', style: 'Mujawwad', bitrate: 64 }
 ];
+// Migrate saved EveryAyah folder names to the corresponding CDN reciter editions.
+REC = ({
+  Alafasy_128kbps: 'ar.alafasy', Abdul_Basit_Murattal_192kbps: 'ar.abdulbasit',
+  Minshawy_Murattal_128kbps: 'ar.minshawi', Minshawi_Murattal_128kbps: 'ar.minshawi',
+  Husary_128kbps: 'ar.husary', 'Abdurrahmaan_As-Sudais_192kbps': 'ar.sudais',
+  'Saood_ash-Shuraym_128kbps': 'ar.shuraim', Hudhaify_128kbps: 'ar.hudhaify',
+  ahmed_ibn_ali_al_ajamy_128kbps: 'ar.ajamy', Abdul_Basit_Mujawwad_128kbps: 'ar.abdulbasitmujawwad',
+  Minshawy_Mujawwad_192kbps: 'ar.minshawimujawwad', Maher_AlMuaiqly_128kbps: 'ar.mahermuaiqly',
+  MaherAlMuaiqly128kbps: 'ar.mahermuaiqly'
+})[REC] || REC;
+if (!RECITERS.some((reciter) => reciter.id === REC)) REC = 'ar.alafasy';
 
 const KAABA_LAT = 21.4225, KAABA_LNG = 39.8262;
 
@@ -76,6 +112,7 @@ const HIJRI_MONTHS = ['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada
 
 // ═══ INIT ═══
 document.addEventListener('DOMContentLoaded', () => {
+  initQuranSearch().catch(() => {});
   initTheme();
   document.getElementById('tod').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   updateDynamicCopy();
@@ -108,25 +145,33 @@ function closeMobile() { document.getElementById('mn').classList.remove('on'); }
 
 // ═══ THEME ═══
 function initTheme() {
-  document.documentElement.setAttribute('data-theme', localStorage.getItem('annur_th') || 'light');
+  const theme = localStorage.getItem('annur_th') || 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0d1812' : '#f5f0e2');
 }
 function toggleTheme() {
   const c = document.documentElement.getAttribute('data-theme');
   const n = c === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', n);
   localStorage.setItem('annur_th', n);
-  toast(n === 'dark' ? '🌙 Dark mode' : '☀️ Light mode');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', n === 'dark' ? '#0d1812' : '#f5f0e2');
+  toast(n === 'dark' ? 'Dark theme enabled' : 'Light theme enabled');
 }
 
 // ═══ NAV ═══
 function goPage(p) {
   document.querySelectorAll('.page').forEach(x => x.classList.remove('on'));
   document.querySelectorAll('#nav .nb').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('#nav .nav-more').forEach(menu => { menu.open = false; });
   const el = document.getElementById('page-' + p);
   if (el) el.classList.add('on');
-  const ps = ['home', 'surahs', 'names', 'hadith', 'stories', 'prayer', 'tasbih', 'qibla', 'duas', 'khutbah', 'bookmarks', 'sadqa', 'community'];
-  const i = ps.indexOf(p);
-  if (i >= 0) document.querySelectorAll('#nav .nb')[i]?.classList.add('on');
+  document.querySelectorAll('#nav .nb[data-p]').forEach(button => {
+    button.classList.toggle('on', button.dataset.p === p);
+  });
+  document.querySelector('#nav .nav-more')?.querySelector('summary')?.classList.toggle('on', Boolean(document.querySelector('#nav .nav-more .nb.on')));
+  document.querySelectorAll('#mn .nb').forEach(button => {
+    button.classList.toggle('on', button.getAttribute('onclick')?.includes(`goPage('${p}')`));
+  });
   // sync bottom nav
   document.querySelectorAll('.bn-i[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -198,6 +243,184 @@ function cleanTranslationText(text) {
     .trim();
 }
 
+// ═══ OFFLINE QURAN SEARCH ═══
+const QURAN_SEARCH_DB_NAME = 'annur-quran-search';
+const QURAN_SEARCH_DB_VERSION = 1;
+const QURAN_SEARCH_CACHE_KEY = 'saheeh-international-v1';
+const SEARCH_STOP_WORDS = new Set(['a','an','and','are','as','at','be','been','being','but','by','for','from','has','have','he','her','his','i','in','indeed','into','is','it','its','me','my','of','on','or','our','she','that','the','their','them','there','these','they','this','those','to','verily','was','we','were','which','who','will','with','you','your']);
+const SEARCH_SYNONYMS = {
+  burden: ['charge','impose','bear','capacity','ability'],
+  can: ['capacity','ability','bear','afford'],
+  more: ['beyond','capacity'],
+  verily: ['indeed'],
+  come: ['will','bring'],
+  hardship: ['difficulty','ease'],
+  ease: ['relief'],
+  earth: ['world']
+};
+const SEARCH_SYNONYM_TARGETS = new Set(Object.values(SEARCH_SYNONYMS).flat().map(stemSearchWord));
+
+function openQuranSearchDb() {
+  if (!('indexedDB' in window)) return Promise.resolve(null);
+  if (QURAN_SEARCH_DB) return Promise.resolve(QURAN_SEARCH_DB);
+  return new Promise(resolve => {
+    let request;
+    try { request = indexedDB.open(QURAN_SEARCH_DB_NAME, QURAN_SEARCH_DB_VERSION); }
+    catch (_) { resolve(null); return; }
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('translations')) request.result.createObjectStore('translations', { keyPath: 'id' });
+    };
+    request.onsuccess = () => { QURAN_SEARCH_DB = request.result; resolve(QURAN_SEARCH_DB); };
+    request.onerror = () => resolve(null);
+  });
+}
+
+function readCachedQuranCorpus(db) {
+  if (!db) return Promise.resolve(null);
+  return new Promise(resolve => {
+    try {
+      const request = db.transaction('translations', 'readonly').objectStore('translations').get(QURAN_SEARCH_CACHE_KEY);
+      request.onsuccess = () => resolve(request.result?.verses?.length === 6236 ? request.result.verses : null);
+      request.onerror = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+}
+
+function writeCachedQuranCorpus(db, verses) {
+  if (!db || !verses?.length) return;
+  try {
+    const tx = db.transaction('translations', 'readwrite');
+    tx.objectStore('translations').put({ id: QURAN_SEARCH_CACHE_KEY, verses, savedAt: Date.now() });
+  } catch (_) { /* Search remains available from the bundled corpus. */ }
+}
+
+function buildQuranSearchIndex(verses) {
+  QURAN_SEARCH_INDEX = verses.map(verse => {
+    const text = cleanTranslationText(verse.en);
+    return { verse, text, words: (text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]+/g) || []).map(stemSearchWord).filter(word => !SEARCH_STOP_WORDS.has(word) || SEARCH_SYNONYM_TARGETS.has(word)) };
+  });
+  return QURAN_SEARCH_INDEX;
+}
+
+function initQuranSearch() {
+  if (QURAN_SEARCH_READY) return QURAN_SEARCH_READY;
+  QURAN_SEARCH_READY = (async () => {
+    const db = await openQuranSearchDb();
+    const cached = await readCachedQuranCorpus(db);
+    if (cached) return buildQuranSearchIndex(cached);
+
+    // quran-full.js is already part of the offline app shell and contains all
+    // 6,236 Saheeh International verses; persist only the searchable text.
+    let corpus = Array.isArray(QURAN_VERSES) && QURAN_VERSES.length === 6236
+      ? QURAN_VERSES.map(v => ({ s: v.s, a: v.a, en: cleanTranslationText(v.en) }))
+      : null;
+
+    // Fallback for deployments that do not include the bundled full corpus.
+    if (!corpus) {
+      try {
+        const chapters = await Promise.all(SURAHS.map(async surah => {
+          const response = await fetch(`https://api.quran.com/api/v4/quran/translations/131?chapter_number=${surah.num}`);
+          if (!response.ok) throw new Error('Translation request failed');
+          const data = await response.json();
+          return (data.translations || []).map(entry => {
+            const match = String(entry.verse_key || '').match(/^(\d+):(\d+)$/);
+            return match ? { s: Number(match[1]), a: Number(match[2]), en: cleanTranslationText(entry.text) } : null;
+          }).filter(Boolean);
+        }));
+        const fetched = chapters.flat();
+        if (fetched.length === 6236) corpus = fetched;
+      } catch (_) { /* Keep search available from curated local verses if offline. */ }
+    }
+
+    const localCorpus = corpus || QURAN_VERSES.map(v => ({ s: v.s, a: v.a, en: cleanTranslationText(v.en) }));
+    writeCachedQuranCorpus(db, localCorpus);
+    return buildQuranSearchIndex(localCorpus);
+  })();
+  return QURAN_SEARCH_READY;
+}
+
+function stemSearchWord(word) {
+  let value = String(word || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
+  if (value.length > 5 && value.endsWith('ies')) value = value.slice(0, -3) + 'y';
+  else if (value.length > 6 && value.endsWith('ing')) {
+    value = value.slice(0, -3);
+    if (value.endsWith('v')) value += 'e';
+  }
+  else if (value.length > 5 && value.endsWith('ed')) value = value.slice(0, -2);
+  else if (value.length > 4 && value.endsWith('s') && !value.endsWith('ss')) value = value.slice(0, -1);
+  return value;
+}
+
+function editDistance(a, b, max = 2) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      next[j] = Math.min(next[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+      rowMin = Math.min(rowMin, next[j]);
+    }
+    if (rowMin > max) return max + 1;
+    prev = next;
+  }
+  return prev[b.length];
+}
+
+function searchTerms(raw) {
+  return (String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]+/g) || [])
+    .map(stemSearchWord).filter(word => word.length > 1 && !SEARCH_STOP_WORDS.has(word));
+}
+
+function scoreSearchVerse(entry, terms) {
+  const positions = [];
+  let score = 0;
+  for (const term of terms) {
+    const candidates = [term, ...(SEARCH_SYNONYMS[term] || []).map(stemSearchWord)];
+    let best = null;
+    entry.words.forEach((word, index) => {
+      let points = 0;
+      if (candidates.includes(word)) points = word === term ? 5 : 3;
+      else {
+        const distance = candidates.reduce((min, candidate) => Math.min(min, editDistance(candidate, word, 1)), 2);
+        if (distance === 1) points = 2;
+      }
+      if (points && (!best || points > best.points)) best = { index, points };
+    });
+    if (best) { score += best.points; positions.push(best.index); }
+    else positions.push(-1);
+  }
+  const matched = positions.filter(index => index >= 0).length;
+  if (!matched) return null;
+  for (let i = 1; i < positions.length; i++) {
+    if (positions[i - 1] >= 0 && positions[i] === positions[i - 1] + 1) score += 4;
+  }
+  score += matched / Math.max(terms.length, 1);
+  return { score, matched };
+}
+
+function fuzzyAyahResults(raw, limit = 10) {
+  const terms = searchTerms(raw);
+  if (!terms.length) return [];
+  return QURAN_SEARCH_INDEX.map(entry => {
+    const result = scoreSearchVerse(entry, terms);
+    return result ? { ...entry.verse, _score: result.score, _matched: result.matched } : null;
+  }).filter(Boolean).sort((a, b) => b._score - a._score || b._matched - a._matched || a.s - b.s || a.a - b.a).slice(0, limit);
+}
+
+function highlightSearchText(text, query) {
+  const terms = searchTerms(query);
+  if (!terms.length) return escapeAttr(text);
+  const synonyms = terms.flatMap(term => [term, ...(SEARCH_SYNONYMS[term] || []).map(stemSearchWord)]);
+  return String(text).split(/([A-Za-zÀ-ÿĀ-ž]+)/g).map(part => {
+    if (!/^[A-Za-zÀ-ÿĀ-ž]+$/.test(part)) return escapeAttr(part);
+    const word = stemSearchWord(part);
+    const matched = synonyms.some(term => word === term || editDistance(word, term, 1) === 1);
+    return matched ? `<mark>${escapeAttr(part)}</mark>` : escapeAttr(part);
+  }).join('');
+}
+
 // ═══ DAILY ═══
 function renderDaily() {
   const day = dayOfYear();
@@ -221,7 +444,7 @@ function renderDaily() {
         </button>
       </div>
     </div>
-    <div class="aw" id="aw-da">${audioHTML('da')}</div>`;
+    <div class="aw" id="aw-da">${audioHTML('da',a.s,a.a)}</div>`;
 
   // Name
   const n = NAMES[day % NAMES.length];
@@ -264,12 +487,15 @@ function onInput() {
 }
 function setFilter(btn, f) {
   FILT = f;
+  SEARCH_SEQUENCE++;
   document.querySelectorAll('.fc[data-f]').forEach(c => c.classList.remove('on'));
   btn.classList.add('on');
   const q = document.getElementById('sq').value.trim();
   if (q) doSearch();
 }
 function clearSearch() {
+  SEARCH_SEQUENCE++;
+  clearTimeout(STM);
   document.getElementById('sq').value = '';
   document.getElementById('resSec').style.display = 'none';
   document.getElementById('homeContent').style.display = 'block';
@@ -283,54 +509,52 @@ function parseVerseRef(raw) {
   return null;
 }
 
-function doSearch() {
+async function doSearch() {
   const raw = document.getElementById('sq').value.trim();
   const q = raw.toLowerCase();
   if (!q) { clearSearch(); return; }
+  const sequence = ++SEARCH_SEQUENCE;
   document.getElementById('resSec').style.display = 'block';
   document.getElementById('homeContent').style.display = 'none';
   document.getElementById('ld').classList.add('on');
   document.getElementById('es').classList.remove('on');
   document.getElementById('rg').innerHTML = '';
 
-  setTimeout(() => {
-    let directVerseHtml = '';
-    const ref = parseVerseRef(raw.trim());
-    if (ref) {
-      const v = getVerseRecord(ref.s, ref.a);
-      if (v) {
-        const meta = getSurahMeta(ref.s);
-        directVerseHtml = `<div class="svr-card"><div class="svr-label">⚡ Direct match · ${escapeAttr(meta?.en || '')} ${ref.s}:${ref.a}</div>${cardHTML(v, '')}</div>`;
-      }
-    }
-
-    const r = { surahs: [], ayat: [], names: [], hadith: [], stories: [] };
-
-    if (FILT === 'all' || FILT === 'ayat') {
-      r.surahs = SURAHS.filter(s => s.en.toLowerCase().includes(q) || s.meaning.toLowerCase().includes(q)).slice(0, 4);
-      r.ayat = QURAN_VERSES.map(enrichVerse)
-        .filter(a => `${a.en} ${a.tr} ${a.sn} ${a.sar || ''} ${a.ar}`.toLowerCase().includes(q))
-        .slice(0, 15);
-    }
-    if (FILT === 'all' || FILT === 'names') r.names = NAMES.filter(n => `${n.tr} ${n.mean} ${n.desc} ${n.ar}`.toLowerCase().includes(q)).slice(0, 8);
-    if (FILT === 'all' || FILT === 'hadith') r.hadith = HADITH_DATA.filter(h => `${h.en} ${h.narr} ${h.cat} ${h.ar}`.toLowerCase().includes(q)).slice(0, 8);
-    if (FILT === 'all' || FILT === 'stories') r.stories = STORIES_DATA.filter(s => `${s.name} ${s.sub} ${s.body} ${s.lesson}`.toLowerCase().includes(q)).slice(0, 5);
-
-    const total = r.surahs.length + r.ayat.length + r.names.length + r.hadith.length + r.stories.length + (directVerseHtml ? 1 : 0);
+  const ref = parseVerseRef(raw);
+  if (ref && getVerseRecord(ref.s, ref.a)) {
+    if (sequence !== SEARCH_SEQUENCE) return;
     document.getElementById('ld').classList.remove('on');
-    document.getElementById('rc').textContent = total + ' found';
-    if (total === 0) { document.getElementById('es').classList.add('on'); return; }
+    document.getElementById('rc').textContent = 'Opening ayah…';
+    await openSurah(ref.s, ref.a);
+    return;
+  }
 
-    const secHead = (label, n) => `<h3 style="font-family:var(--fd);font-size:.9rem;color:var(--t3);margin:1.5rem 0 .5rem;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:8px">${label} <span style="font-weight:300;color:var(--t4)">(${n})</span></h3>`;
+  const r = { surahs: [], ayat: [], names: [], hadith: [], stories: [] };
+  if (FILT === 'all' || FILT === 'ayat') {
+    await initQuranSearch();
+    if (sequence !== SEARCH_SEQUENCE || document.getElementById('sq').value.trim() !== raw) return;
+    r.surahs = SURAHS.filter(s => s.en.toLowerCase().includes(q) || s.meaning.toLowerCase().includes(q)).slice(0, 4);
+    r.ayat = fuzzyAyahResults(raw, 10).map(enrichVerse);
+  }
+  if (sequence !== SEARCH_SEQUENCE || document.getElementById('sq').value.trim() !== raw) return;
+  if (FILT === 'all' || FILT === 'names') r.names = NAMES.filter(n => `${n.tr} ${n.mean} ${n.desc} ${n.ar}`.toLowerCase().includes(q)).slice(0, 8);
+  if (FILT === 'all' || FILT === 'hadith') r.hadith = HADITH_DATA.filter(h => `${h.en} ${h.narr} ${h.cat} ${h.ar}`.toLowerCase().includes(q)).slice(0, 8);
+  if (FILT === 'all' || FILT === 'stories') r.stories = STORIES_DATA.filter(s => `${s.name} ${s.sub} ${s.body} ${s.lesson}`.toLowerCase().includes(q)).slice(0, 5);
 
-    let html = directVerseHtml;
-    if (r.surahs.length) html += secHead('Surahs', r.surahs.length) + `<div class="sg2" style="margin-bottom:.5rem">${r.surahs.map(s => `<div class="sr2" onclick="openSurah(${s.num})"><div class="sn2">${s.num}</div><div class="sin"><div class="se">${s.en}</div><div class="ss">${s.meaning} · ${s.ayat} ayat</div></div><div class="sar2">${s.ar}</div></div>`).join('')}</div>`;
-    if (r.ayat.length) html += secHead('Ayat', r.ayat.length) + `<div class="cs">${r.ayat.map(a => cardHTML(a, q)).join('')}</div>`;
-    if (r.names.length) html += secHead('Names of Allah', r.names.length) + `<div class="names-grid">${r.names.map(nameCard).join('')}</div>`;
-    if (r.hadith.length) html += secHead('Hadith', r.hadith.length) + r.hadith.map(hadithCard).join('');
-    if (r.stories.length) html += secHead('Stories', r.stories.length) + r.stories.map((s, i) => storyCard(s, i)).join('');
-    document.getElementById('rg').innerHTML = html;
-  }, 180);
+  const total = r.surahs.length + r.ayat.length + r.names.length + r.hadith.length + r.stories.length;
+  document.getElementById('ld').classList.remove('on');
+  document.getElementById('rc').textContent = total + ' found';
+  document.getElementById('es').classList.toggle('on', total === 0);
+  if (total === 0) return;
+
+  const secHead = (label, n) => `<h3 style="font-family:var(--fd);font-size:.9rem;color:var(--t3);margin:1.5rem 0 .5rem;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:8px">${label} <span style="font-weight:300;color:var(--t4)">(${n})</span></h3>`;
+  let html = '';
+  if (r.surahs.length) html += secHead('Surahs', r.surahs.length) + `<div class="sg2" style="margin-bottom:.5rem">${r.surahs.map(s => `<div class="sr2" onclick="openSurah(${s.num})"><div class="sn2">${s.num}</div><div class="sin"><div class="se">${s.en}</div><div class="ss">${s.meaning} · ${s.ayat} ayat</div></div><div class="sar2">${s.ar}</div></div>`).join('')}</div>`;
+  if (r.ayat.length) html += secHead('Ayat', r.ayat.length) + `<div class="cs">${r.ayat.map(a => cardHTML(a, raw)).join('')}</div>`;
+  if (r.names.length) html += secHead('Names of Allah', r.names.length) + `<div class="names-grid">${r.names.map(nameCard).join('')}</div>`;
+  if (r.hadith.length) html += secHead('Hadith', r.hadith.length) + r.hadith.map(hadithCard).join('');
+  if (r.stories.length) html += secHead('Stories', r.stories.length) + r.stories.map((s, i) => storyCard(s, i)).join('');
+  document.getElementById('rg').innerHTML = html;
 }
 
 // ═══ SURAH GRID ═══
@@ -458,7 +682,9 @@ function jumpToVerse(surahNum) {
 }
 
 // ═══ FULL SURAH VIEW (Quran.com API) ═══
-async function openSurah(num) {
+async function openSurah(num, targetAyah = 0) {
+  OPEN_SURAH = num;
+  const openSequence = ++SURAH_OPEN_SEQUENCE;
   markRead(num);
   const meta = SURAHS.find(s => s.num === num);
   const fsv = document.getElementById('fullSurahView');
@@ -470,8 +696,21 @@ async function openSurah(num) {
 
   try {
     const ayat = await fetchFullSurah(num);
+    if (openSequence !== SURAH_OPEN_SEQUENCE) return;
     renderFullSurah(num, meta, ayat);
+    if (targetAyah) {
+      requestAnimationFrame(() => {
+        if (openSequence !== SURAH_OPEN_SEQUENCE) return;
+        const card = document.getElementById(`card-fa${num}_${targetAyah}`);
+        card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (card) {
+          card.style.outline = '2px solid var(--ac)';
+          setTimeout(() => { if (card.isConnected) card.style.outline = ''; }, 1800);
+        }
+      });
+    }
   } catch (e) {
+    if (openSequence !== SURAH_OPEN_SEQUENCE) return;
     document.getElementById('fsBody').innerHTML = `
       <div style="text-align:center;padding:2rem;color:var(--t3);font-size:14px;line-height:1.8">
         <div style="font-size:40px;margin-bottom:1rem">⚠️</div>
@@ -537,9 +776,13 @@ function renderFullSurah(num, meta, verses) {
       <select class="qset" id="surahTranslationSelect" onchange="changeSurahTranslation(${num}, this.value)" aria-label="Translation">
         ${SURAH_TRANSLATIONS.map((translation) => `<option value="${translation.id}" ${translation.id === ACTIVE_SURAH_TRANSLATION ? 'selected' : ''}>${translation.label}</option>`).join('')}
       </select>
-      <button class="qset" onclick="playFullSurah(${num})">▶ Play Surah</button>
-      <button class="qset" onclick="downloadSurah(${num})">⬇ Full Text</button>
-      <button class="qset" onclick="downloadTransliteration(${num})">⬇ Transliteration</button>
+      <label class="qset reciter-setting">Reciter <select class="reciter-select" aria-label="Reciter" onchange="chRec(this.value)">${reciterOptionsHtml()}</select></label>
+      <button class="qset" id="continuousBtn" onclick="toggleContinuousPlayback()" aria-pressed="${CONTINUE_NEXT_SURAH}">${CONTINUE_NEXT_SURAH ? 'Continuous · On' : 'Continuous · Off'}</button>
+      <button class="qset" id="autoScrollBtn" onclick="toggleAudioAutoScroll()" aria-pressed="${AUTO_SCROLL_AUDIO}">${AUTO_SCROLL_AUDIO ? 'Follow ayah · On' : 'Follow ayah · Off'}</button>
+      <details class="qset repeat-range"><summary>Repeat range</summary><div class="repeat-range-menu"><label>From <input id="rangeStart" type="number" min="1" max="${meta.ayat}" value="1" aria-label="First ayah in repeat range"></label><label>To <input id="rangeEnd" type="number" min="1" max="${meta.ayat}" value="${meta.ayat}" aria-label="Last ayah in repeat range"></label><button onclick="playAyahRange(${num},${meta.ayat})">Play range</button></div></details>
+      <button class="qset play-surah-btn" id="playSurahBtn" onclick="playFullSurah(${num})">${uiIcon('play', 14)} Play Surah</button>
+      <button class="qset" onclick="downloadSurah(${num})">${uiIcon('download', 13)} Full Text</button>
+      <button class="qset" onclick="downloadTransliteration(${num})">${uiIcon('download', 13)} Transliteration</button>
       <div class="jump-wrap">
         <input class="jump-inp" type="number" id="jumpInp" min="1" max="${meta.ayat}" placeholder="v#" title="Jump to verse" onkeydown="if(event.key==='Enter')jumpToVerse(${num})"/>
         <button class="jump-btn" onclick="jumpToVerse(${num})">Go</button>
@@ -549,6 +792,7 @@ function renderFullSurah(num, meta, verses) {
     <div class="cs" id="fullAyat">${verses.map(v => fullAyahCard(num, v, meta)).join('')}</div>`;
   document.getElementById('fsBody').innerHTML = html;
   applyFontSize();
+  updatePlaySurahButton();
   if (ACTIVE_SURAH_TRANSLATION !== 20) {
     changeSurahTranslation(num, ACTIVE_SURAH_TRANSLATION, true);
   }
@@ -669,7 +913,7 @@ function fullAyahCard(surahNum, v, meta) {
       <div class="cbs">
         <button class="cb ${bmOn ? 'bm' : ''}" id="bm-${uid}" onclick="toggleBm('${uid}','ayah',${surahNum},${v.num})" title="Bookmark"><svg width="10" height="12" viewBox="0 0 10 12" fill="${bmOn ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 1.5h7v9L5 8 1.5 10.5z"/></svg></button>
         <button class="cb" onclick="playAyah('${uid}',${surahNum},${v.num})" title="Play"><svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor"><path d="M2 1l8 5-8 5z"/></svg></button>
-        <button class="cb" onclick="openReflections(${surahNum},${v.num})" title="Reflections">💬</button>
+        <button class="cb" onclick="openReflections(${surahNum},${v.num})" title="Reflections" aria-label="Open reflections">${uiIcon('message', 14)}</button>
         <button class="share-btn" onclick="openShareAyah(${surahNum},${v.num})" title="Share ${meta.en} ${surahNum}:${v.num}">
           <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9.5" cy="2.5" r="1.5"/><circle cx="2.5" cy="6" r="1.5"/><circle cx="9.5" cy="9.5" r="1.5"/><path d="M4 6.8l4 1.9M8 2.8L4 5"/></svg>
         </button>
@@ -678,14 +922,13 @@ function fullAyahCard(surahNum, v, meta) {
     <div class="arabic full-ar">${v.ar}</div>
     ${v.tr ? `<div class="full-tr" style="font-size:13px;color:var(--t3);font-style:italic;line-height:1.7;margin-bottom:.75rem;display:${SHOW_TR?'block':'none'}">${v.tr}</div>` : ''}
     <div class="trs full-en" data-verse="${v.num}">${v.en}</div>
-    <div class="aw" id="aw-${uid}">${audioHTML(uid)}</div>
+    <div class="aw" id="aw-${uid}">${audioHTML(uid,surahNum,v.num)}</div>
   </div>`;
 }
 
 function closeSurah() {
   document.getElementById('fullSurahView').classList.remove('on');
   document.body.style.overflow = '';
-  stopAud();
 }
 
 function fontInc() { FONT_SIZE = Math.min(30, FONT_SIZE + 2); localStorage.setItem('annur_fs', FONT_SIZE); applyFontSize(); }
@@ -695,26 +938,48 @@ function applyFontSize() {
   document.querySelectorAll('.full-en').forEach(e => e.style.fontSize = FONT_SIZE + 'px');
 }
 
-function playFullSurah(num) {
-  toast('Starting surah recitation…');
-  // Play first ayah, chain to next
-  const verses = SURAH_CACHE[num];
-  if (!verses || !verses.length) return;
-  playChain(num, verses, 0);
+async function playFullSurah(num) {
+  const current = PLAY_QUEUE[PLAY_INDEX];
+  if (AUD && PLAY_MODE === 'surah' && current?.s === num) {
+    toggleMiniPP();
+    return;
+  }
+  const request = ++PLAY_REQUEST;
+  try {
+    const track = { s: num, a: 1, uid: `fa${num}_1` };
+    PLAY_QUEUE = [track];
+    PLAY_INDEX = 0;
+    PLAY_MODE = 'surah';
+    PLAY_CONTINUOUS = CONTINUE_NEXT_SURAH;
+    if (request !== PLAY_REQUEST) return;
+    toast(`Preparing ${getSurahMeta(num)?.en || 'surah'} recitation…`);
+    await startQueueTrack(PLAY_INDEX);
+  } catch (error) {
+    console.error('Unable to start surah playback:', error);
+    toast('This surah could not be prepared for playback.');
+  }
 }
-function playChain(num, verses, idx) {
-  if (idx >= verses.length) { toast('Surah complete 🤍'); return; }
-  const v = verses[idx];
-  const uid = 'fa' + num + '_' + v.num;
-  playAyah(uid, num, v.num);
-  const check = setInterval(() => {
-    if (!AUD) { clearInterval(check); return; }
-    if (AUD.ended) {
-      clearInterval(check);
-      document.getElementById('card-' + uid)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => playChain(num, verses, idx + 1), 400);
-    }
-  }, 400);
+
+function updatePlaySurahButton() {
+  const button = document.getElementById('playSurahBtn');
+  if (!button) return;
+  const activeTrack = PLAY_QUEUE[PLAY_INDEX];
+  const isPlayingThisSurah = Boolean(PLAY_MODE === 'surah' && activeTrack?.s === OPEN_SURAH && AUD && !AUD.paused);
+  button.innerHTML = `${uiIcon(isPlayingThisSurah ? 'pause' : 'play', 14)} ${isPlayingThisSurah ? 'Pause Surah' : 'Play Surah'}`;
+  button.setAttribute('aria-label', isPlayingThisSurah ? 'Pause this surah' : 'Play this surah ayah by ayah');
+}
+
+function toggleContinuousPlayback() {
+  CONTINUE_NEXT_SURAH = !CONTINUE_NEXT_SURAH;
+  localStorage.setItem('annur_continuous', String(CONTINUE_NEXT_SURAH));
+  const button = document.getElementById('continuousBtn');
+  const modeText = CONTINUE_NEXT_SURAH ? 'Continuous · On' : 'Continuous · Off';
+  [button, document.getElementById('mpContinuous')].filter(Boolean).forEach((control) => {
+    control.textContent = modeText;
+    control.setAttribute('aria-pressed', String(CONTINUE_NEXT_SURAH));
+  });
+  if (PLAY_QUEUE.length) PLAY_CONTINUOUS = CONTINUE_NEXT_SURAH;
+  toast(CONTINUE_NEXT_SURAH ? 'Continuous recitation is on' : 'Continuous recitation is off');
 }
 
 // ═══ NAMES ═══
@@ -886,7 +1151,8 @@ function cardHTML(a, q = '') {
   const uid = 'c' + (++CID);
   const bmOn = BM.some(b => b.type === 'ayah' && b.s == verse.s && b.a == verse.a);
   const pill = revelationPill(verse.rev);
-  return `<div class="card" id="card-${uid}">
+  const resultClick = q ? ` onclick="openSearchVerse(event,${verse.s},${verse.a})" style="cursor:pointer"` : '';
+  return `<div class="card" id="card-${uid}"${resultClick}>
     <div class="ch">
       <div class="cm">${pill}<span class="cr">${verse.sn}</span><span class="cs2">· ${verse.s}:${verse.a}</span></div>
       <div class="cbs">
@@ -899,98 +1165,379 @@ function cardHTML(a, q = '') {
       </div>
     </div>
     <div class="arabic">${verse.ar}</div>
-    <div class="trl on" id="trl-${uid}">${q ? hl(verse.tr || '', q) : (verse.tr || '')}</div>
-    <div class="trs">${q ? hl(verse.en, q) : verse.en}</div>
-    <div class="aw" id="aw-${uid}">${audioHTML(uid)}</div>
+    <div class="trl on" id="trl-${uid}">${q ? highlightSearchText(verse.tr || '', q) : (verse.tr || '')}</div>
+    <div class="trs">${q ? highlightSearchText(verse.en, q) : verse.en}</div>
+    <div class="aw" id="aw-${uid}">${audioHTML(uid,verse.s,verse.a)}</div>
   </div>`;
 }
 function toggleTr(uid) { document.getElementById('trl-' + uid)?.classList.toggle('on'); }
+function openSearchVerse(event, surah, ayah) {
+  if (event.target.closest('button, a, select, input')) return;
+  openSurah(surah, ayah);
+}
 function hl(t, q) {
-  if (!q) return t;
-  const ws = q.split(/\s+/).filter(w => w.length > 1);
-  let r = t;
-  ws.forEach(w => {
-    const re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-    r = r.replace(re, '<mark>$1</mark>');
-  });
-  return r;
+  return highlightSearchText(t, q);
 }
 
 // ═══ AUDIO ═══
 let MINI_SURAH = 0, MINI_AYAH = 0;
 
-function audioHTML(uid) {
-  return `<button class="pc" id="pc-${uid}" onclick="togglePP('${uid}')"><svg width="11" height="13" viewBox="0 0 11 13" fill="white"><path d="M2 1.5l8 5-8 5z"/></svg></button>
+function uiIcon(name, size = 16) {
+  const paths = {
+    play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+    pause: '<path d="M8 5h3v14H8zM15 5h3v14h-3z" fill="currentColor" stroke="none"/>',
+    previous: '<path d="M19 5 9 12l10 7V5ZM5 5v14"/>',
+    next: '<path d="m5 5 10 7-10 7V5Zm14 0v14"/>',
+    repeat: '<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/>',
+    message: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+}
+
+function reciterOptionsHtml() {
+  return ['Murattal', 'Mujawwad'].map((style) => `<optgroup label="${style}">${RECITERS.filter((reciter) => reciter.style === style).map((reciter) => `<option value="${reciter.id}" ${reciter.id === REC ? 'selected' : ''}>${reciter.name}</option>`).join('')}</optgroup>`).join('');
+}
+
+function audioHTML(uid, s, a) {
+  return `<button class="pc" id="pc-${uid}" onclick="playAyah('${uid}',${s},${a})" aria-label="Play or pause ayah">${uiIcon('play', 13)}</button>
     <div class="pw"><div class="pb2" onclick="seekA(event,this)"><div class="pf" id="pf-${uid}"></div></div><span class="pt" id="pt-${uid}">0:00</span></div>
-    <select class="rs" onchange="chRec(this.value)">${RECITERS.map(r => `<option value="${r.id}" ${r.id === REC ? 'selected' : ''}>${r.name}</option>`).join('')}</select>`;
+    <select class="rs" aria-label="Reciter" onchange="chRec(this.value)">${reciterOptionsHtml()}</select>`;
 }
 
 function playAyah(uid, s, a) {
+  PLAY_REQUEST += 1;
   const aw = document.getElementById('aw-' + uid);
   if (aw) aw.classList.add('on');
-  if (AUDID === uid && AUD) {
-    if (AUD.paused) { AUD.play(); setPI(uid, true); updateMiniState(true); }
-    else { AUD.pause(); setPI(uid, false); updateMiniState(false); }
+  if (AUDID === uid && AUD && !AUD.ended) {
+    if (AUD.paused) AUD.play().catch(() => toast('Playback could not resume. Tap play to try again.'));
+    else AUD.pause();
     return;
   }
-  stopAud();
-  MINI_SURAH = s; MINI_AYAH = a;
-  const verse = getVerseRecord(s, a);
-  const meta = getSurahMeta(s);
-  showMiniPlayer(meta?.en ? `${meta.en} ${s}:${a}` : `${s}:${a}`, verse?.ar || '');
-  const s3 = String(s).padStart(3, '0'), a3 = String(a).padStart(3, '0');
-  const urls = [`https://everyayah.com/data/${REC}/${s3}${a3}.mp3`, `https://everyayah.com/data/Alafasy_128kbps/${s3}${a3}.mp3`];
-  const tryPlay = (i = 0) => {
-    if (i >= urls.length) { showAudioErr(uid); AUD = null; AUDID = null; hideMiniPlayer(); return; }
-    AUD = new Audio(urls[i]); AUDID = uid;
-    AUD.addEventListener('play', () => { setPI(uid, true); updateMiniState(true); });
-    AUD.addEventListener('pause', () => { setPI(uid, false); updateMiniState(false); });
-    AUD.addEventListener('ended', () => {
-      setPI(uid, false); updateMiniState(false); AUDID = null;
-      const pf = document.getElementById('pf-' + uid); if (pf) pf.style.width = '0%';
-      document.getElementById('mpFill').style.width = '0%';
-    });
-    AUD.addEventListener('timeupdate', () => {
-      if (!AUD.duration) return;
-      const pct = (AUD.currentTime / AUD.duration * 100) + '%';
-      const pf = document.getElementById('pf-' + uid), pt = document.getElementById('pt-' + uid);
-      if (pf) pf.style.width = pct;
-      if (pt) pt.textContent = fmt(AUD.currentTime);
-      document.getElementById('mpFill').style.width = pct;
-    });
-    AUD.play().catch(() => tryPlay(i + 1));
-  };
-  tryPlay();
+  PLAY_QUEUE = [{ s, a, uid }];
+  PLAY_INDEX = 0;
+  PLAY_MODE = 'single';
+  PLAY_CONTINUOUS = false;
+  startQueueTrack(0);
 }
 
-function togglePP(uid) {
-  if (AUDID === uid && AUD) {
-    if (AUD.paused) { AUD.play(); setPI(uid, true); updateMiniState(true); }
-    else { AUD.pause(); setPI(uid, false); updateMiniState(false); }
+function playAyahRange(s, maxAyah) {
+  const start = Number(document.getElementById('rangeStart')?.value || 1);
+  const end = Number(document.getElementById('rangeEnd')?.value || maxAyah);
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end > maxAyah || start > end) {
+    toast(`Choose a valid ayah range from 1 to ${maxAyah}.`);
+    return;
+  }
+  LOOP_SURAH = s; LOOP_START = start; LOOP_END = end;
+  PLAY_QUEUE = [{ s, a: start, uid: `fa${s}_${start}` }];
+  PLAY_INDEX = 0; PLAY_MODE = 'range'; PLAY_CONTINUOUS = false;
+  startQueueTrack(0);
+  toast(`Repeating ${s}:${start}–${s}:${end}`);
+}
+
+function audioUrl(track, reciter = REC) {
+  const edition = RECITERS.find((entry) => entry.id === reciter) || RECITERS[0];
+  const audioNumber = AYAH_AUDIO_NUMBER.get(`${track.s}:${track.a}`);
+  if (!audioNumber) throw new Error(`No audio index found for ayah ${track.s}:${track.a}`);
+  return `https://cdn.islamic.network/quran/audio/${edition.bitrate}/${edition.id}/${audioNumber}.mp3`;
+}
+
+function clearPreload() {
+  if (PRELOAD_AUD) { PRELOAD_AUD.pause(); PRELOAD_AUD.removeAttribute('src'); PRELOAD_AUD.load(); }
+  PRELOAD_AUD = null;
+  PRELOAD_URL = '';
+}
+
+function prepareNextTrack() {
+  const current = PLAY_QUEUE[PLAY_INDEX];
+  let next = PLAY_QUEUE[PLAY_INDEX + 1];
+  if (!next && current && (PLAY_MODE === 'surah' || PLAY_CONTINUOUS)) {
+    const finalAyah = getSurahMeta(current.s)?.ayat || current.a;
+    if (current.a < finalAyah) next = { s: current.s, a: current.a + 1, uid: `fa${current.s}_${current.a + 1}` };
+    else if (CONTINUE_NEXT_SURAH && current.s < 114) next = { s: current.s + 1, a: 1, uid: `fa${current.s + 1}_1` };
+  }
+  if (!next) return;
+  const url = audioUrl(next);
+  if (PRELOAD_URL === url) return;
+  clearPreload();
+  PRELOAD_URL = url;
+  PRELOAD_AUD = new Audio(url);
+  PRELOAD_AUD.preload = 'auto';
+  PRELOAD_AUD.load();
+}
+
+function setActiveAyahCard(track) {
+  const previousCard = document.querySelector('.card.audio-active');
+  if (previousCard) { previousCard.classList.remove('audio-active'); previousCard.removeAttribute('aria-current'); }
+  if (!track) return;
+  const card = document.getElementById(`card-${track.uid}`);
+  if (card) { card.classList.add('audio-active'); card.setAttribute('aria-current', 'true'); }
+  if (card && AUTO_SCROLL_AUDIO) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function startQueueTrack(index, resumeAt = 0, wasPaused = false, fallbackIndex = 0) {
+  const track = PLAY_QUEUE[index];
+  if (!track) return;
+  PLAY_INDEX = index;
+  const session = ++PLAY_SESSION;
+  const previousAudio = AUD;
+  if (previousAudio) previousAudio.pause();
+  const verse = getVerseRecord(track.s, track.a);
+  const meta = getSurahMeta(track.s);
+  setActiveAyahCard(track);
+  MINI_SURAH = track.s; MINI_AYAH = track.a;
+  showMiniPlayer(`${meta?.en || 'Surah'} · ${track.s}:${track.a}`, verse?.ar || '');
+  document.getElementById('mpFill').style.width = '0%';
+  document.getElementById('mpTime').textContent = `${fmt(resumeAt)} / 0:00`;
+  document.getElementById('mpReciter').textContent = `${RECITERS.find((reciter) => reciter.id === REC)?.name || 'Reciter'} · ${RECITERS.find((reciter) => reciter.id === REC)?.style || ''}`;
+  document.querySelectorAll('.rs,.reciter-select,.mp-reciter-select').forEach((select) => { select.value = REC; });
+  const candidates = [...new Set([REC, ...(REC === 'ar.alafasy' ? [] : ['ar.alafasy'])])];
+  if (fallbackIndex >= candidates.length) {
+    AUD = null; AUDID = null; updateMiniState(false);
+    showAudioErr(track.uid);
+    updatePlaySurahButton();
+    toast('This recitation could not be loaded. Check your connection and try another reciter.');
+    return;
+  }
+  const url = audioUrl(track, candidates[fallbackIndex]);
+  const nextAudio = PRELOAD_URL === url ? PRELOAD_AUD : null;
+  if (nextAudio) { PRELOAD_AUD = null; PRELOAD_URL = ''; }
+  else clearPreload();
+  AUD = nextAudio || new Audio(url);
+  AUD.preload = 'auto';
+  AUD.playbackRate = AUDIO_RATE;
+  AUDID = track.uid;
+  const audio = AUD;
+  const isCurrent = () => session === PLAY_SESSION && AUD === audio;
+  audio.addEventListener('play', () => { if (!isCurrent()) return; setPI(track.uid, true); updateMiniState(true); updatePlaySurahButton(); });
+  audio.addEventListener('pause', () => { if (!isCurrent()) return; setPI(track.uid, false); updateMiniState(false); updatePlaySurahButton(); });
+  audio.addEventListener('loadedmetadata', () => { if (isCurrent() && resumeAt > 0 && Number.isFinite(audio.duration)) audio.currentTime = Math.min(resumeAt, Math.max(0, audio.duration - .25)); });
+  audio.addEventListener('loadedmetadata', () => { if (isCurrent()) updateAudioTime(); });
+  audio.addEventListener('ended', () => { if (isCurrent()) advanceQueue(); });
+  audio.addEventListener('timeupdate', () => {
+    if (!isCurrent()) return;
+    const pct = audio.duration ? `${audio.currentTime / audio.duration * 100}%` : '0%';
+    const pf = document.getElementById(`pf-${track.uid}`), pt = document.getElementById(`pt-${track.uid}`);
+    if (pf) pf.style.width = pct;
+    if (pt) pt.textContent = fmt(audio.currentTime);
+    document.getElementById('mpFill').style.width = pct;
+    updateAudioTime(audio);
+    const slider = document.getElementById('mpProg');
+    if (slider && audio.duration) { slider.setAttribute('aria-valuenow', String(Math.round(audio.currentTime / audio.duration * 100))); slider.setAttribute('aria-valuetext', `${fmt(audio.currentTime)} of ${fmt(audio.duration)}`); }
+    if (audio.duration && audio.duration - audio.currentTime < 12) prepareNextTrack();
+  });
+  audio.addEventListener('error', () => { if (isCurrent()) startQueueTrack(index, 0, false, fallbackIndex + 1); }, { once: true });
+  if (wasPaused) { if (resumeAt > 0) audio.addEventListener('canplay', () => { if (isCurrent()) audio.currentTime = resumeAt; }, { once: true }); updateMiniState(false); return; }
+  try {
+    await audio.play();
+    if (isCurrent() && resumeAt > 0 && audio.readyState >= 2) audio.currentTime = Math.min(resumeAt, Math.max(0, (audio.duration || resumeAt) - .25));
+  } catch (error) {
+    if (isCurrent()) {
+      if (error?.name === 'NotAllowedError') {
+        setPI(track.uid, false); updateMiniState(false);
+        toast('Tap play to allow recitation audio.');
+      } else if (fallbackIndex + 1 < candidates.length) startQueueTrack(index, 0, false, fallbackIndex + 1);
+      else { setPI(track.uid, false); updateMiniState(false); toast('Check your connection and try again.'); }
+    }
   }
 }
+
+async function advanceQueue() {
+  const session = PLAY_SESSION;
+  const finished = PLAY_QUEUE[PLAY_INDEX];
+  if (finished) {
+    setPI(finished.uid, false);
+    const progress = document.getElementById(`pf-${finished.uid}`);
+    if (progress) progress.style.width = '0%';
+  }
+  if (PLAY_INDEX + 1 < PLAY_QUEUE.length) {
+    await startQueueTrack(PLAY_INDEX + 1);
+    return;
+  }
+  const last = PLAY_QUEUE[PLAY_INDEX];
+  if (PLAY_MODE === 'range' && last) {
+    const nextAyah = last.a >= LOOP_END ? LOOP_START : last.a + 1;
+    PLAY_QUEUE = [{ s: LOOP_SURAH, a: nextAyah, uid: `fa${LOOP_SURAH}_${nextAyah}` }]; PLAY_INDEX = 0;
+    await startQueueTrack(0);
+    return;
+  }
+  if (REPEAT_MODE === 'ayah' && last) {
+    PLAY_QUEUE = [last]; PLAY_INDEX = 0;
+    await startQueueTrack(0);
+    return;
+  }
+  const lastAyah = getSurahMeta(last?.s)?.ayat || last?.a || 0;
+  if (REPEAT_MODE === 'surah' && PLAY_MODE === 'surah' && last && last.a >= lastAyah) {
+    const first = { s: last.s, a: 1, uid: `fa${last.s}_1` };
+    PLAY_QUEUE = [first]; PLAY_INDEX = 0;
+    await startQueueTrack(PLAY_INDEX);
+    return;
+  }
+  if (PLAY_MODE === 'surah' || PLAY_CONTINUOUS) {
+    try {
+      if (last && last.a < lastAyah) {
+        const nextTrack = { s: last.s, a: last.a + 1, uid: `fa${last.s}_${last.a + 1}` };
+        PLAY_QUEUE = PLAY_QUEUE.slice(0, PLAY_INDEX + 1).concat(nextTrack);
+        await startQueueTrack(PLAY_INDEX + 1);
+        return;
+      }
+      if (last?.s >= 114 || (PLAY_MODE === 'single' && !CONTINUE_NEXT_SURAH)) {
+        PLAY_MODE = 'single';
+        PLAY_CONTINUOUS = false;
+        AUDID = null;
+        updateMiniState(false);
+        updatePlaySurahButton();
+        toast('Qur’an recitation complete 🤍');
+        return;
+      }
+      const nextSurah = last.s + 1;
+      if (session !== PLAY_SESSION) return;
+      if (!CONTINUE_NEXT_SURAH) {
+        PLAY_MODE = 'single';
+        PLAY_CONTINUOUS = false;
+        AUDID = null;
+        updateMiniState(false);
+        updatePlaySurahButton();
+        toast('Surah recitation complete 🤍');
+        return;
+      }
+      PLAY_QUEUE = [{ s: nextSurah, a: 1, uid: `fa${nextSurah}_1` }];
+      PLAY_INDEX = 0;
+      await startQueueTrack(0);
+      return;
+    } catch (error) {
+      console.error('Unable to continue into the next surah:', error);
+      PLAY_CONTINUOUS = false;
+      toast('The next surah could not be loaded. Recitation has paused.');
+      return;
+    }
+  }
+  const completedMode = PLAY_MODE;
+  AUDID = null;
+  PLAY_MODE = 'single';
+  updateMiniState(false);
+  updatePlaySurahButton();
+  toast(completedMode === 'surah' ? 'Surah recitation complete 🤍' : 'Ayah recitation complete 🤍');
+}
+
+function skipAudio(direction) {
+  if (!PLAY_QUEUE.length) return;
+  const nextIndex = PLAY_INDEX + direction;
+  if (nextIndex >= 0 && nextIndex < PLAY_QUEUE.length) startQueueTrack(nextIndex);
+  else {
+    const current = PLAY_QUEUE[PLAY_INDEX];
+    if (!current) return;
+    if (direction < 0 && AUD && AUD.currentTime > 3) { AUD.currentTime = 0; return; }
+    if (PLAY_MODE === 'range') {
+      const targetAyah = current.a + direction;
+      const nextAyah = targetAyah < LOOP_START ? LOOP_END : targetAyah > LOOP_END ? LOOP_START : targetAyah;
+      const item = { s: LOOP_SURAH, a: nextAyah, uid: `fa${LOOP_SURAH}_${nextAyah}` };
+      PLAY_QUEUE = [item]; PLAY_INDEX = 0; startQueueTrack(0); return;
+    }
+    let adjacent;
+    if (direction > 0) {
+      const lastAyah = getSurahMeta(current.s)?.ayat || current.a;
+      adjacent = current.a < lastAyah ? { s: current.s, a: current.a + 1 } : current.s < 114 ? { s: current.s + 1, a: 1 } : null;
+    } else {
+      adjacent = current.a > 1
+        ? { s: current.s, a: current.a - 1 }
+        : current.s > 1 ? { s: current.s - 1, a: getSurahMeta(current.s - 1)?.ayat || 1 } : null;
+    }
+    if (!adjacent) { toast(direction > 0 ? 'You have reached the final ayah.' : 'You are at the first ayah.'); return; }
+    const item = { ...adjacent, uid: `fa${adjacent.s}_${adjacent.a}` };
+    if (direction > 0) {
+      PLAY_QUEUE = PLAY_QUEUE.slice(0, PLAY_INDEX + 1).concat(item);
+      PLAY_INDEX = PLAY_QUEUE.length - 2;
+      startQueueTrack(PLAY_INDEX + 1);
+    } else {
+      PLAY_QUEUE = [item, ...PLAY_QUEUE.slice(PLAY_INDEX)];
+      startQueueTrack(0);
+    }
+  }
+}
+
 function stopAud() {
+  PLAY_REQUEST += 1;
+  PLAY_SESSION += 1;
   if (AUD) { AUD.pause(); if (AUDID) setPI(AUDID, false); AUD = null; AUDID = null; }
+  PLAY_QUEUE = []; PLAY_INDEX = -1; PLAY_CONTINUOUS = false;
+  PLAY_MODE = 'single';
+  setActiveAyahCard(null);
+  clearPreload();
   hideMiniPlayer();
+  updatePlaySurahButton();
 }
 function setPI(uid, pl) {
   const btn = document.getElementById('pc-' + uid);
   if (!btn) return;
-  btn.innerHTML = pl ? '<svg width="9" height="11" viewBox="0 0 9 11" fill="white"><rect x=".5" y=".5" width="3" height="10" rx="1"/><rect x="5.5" y=".5" width="3" height="10" rx="1"/></svg>' : '<svg width="11" height="13" viewBox="0 0 11 13" fill="white"><path d="M2 1.5l8 5-8 5z"/></svg>';
+  btn.innerHTML = uiIcon(pl ? 'pause' : 'play', 13);
 }
-function chRec(v) { REC = v; localStorage.setItem('annur_rec', v); }
+function chRec(v) {
+  if (!RECITERS.some((reciter) => reciter.id === v)) return;
+  if (v === REC) return;
+  const position = AUD?.currentTime || 0, paused = !AUD || AUD.paused;
+  PLAY_REQUEST += 1;
+  REC = v;
+  localStorage.setItem('annur_rec', v);
+  document.querySelectorAll('.rs,.reciter-select,.mp-reciter-select').forEach((select) => { select.value = REC; });
+  if (PLAY_QUEUE[PLAY_INDEX]) {
+    startQueueTrack(PLAY_INDEX, position, paused);
+    toast(`Reciter changed to ${RECITERS.find((reciter) => reciter.id === REC)?.name}`);
+  }
+}
+function toggleRepeatSurah() {
+  if (PLAY_MODE === 'range') { PLAY_MODE = 'single'; PLAY_CONTINUOUS = false; }
+  const modes = ['off', 'ayah', 'surah'];
+  REPEAT_MODE = modes[(modes.indexOf(REPEAT_MODE) + 1) % modes.length];
+  localStorage.setItem('annur_repeat_mode', REPEAT_MODE);
+  localStorage.setItem('annur_repeat_surah', String(REPEAT_MODE === 'surah'));
+  const button = document.getElementById('mpRepeat');
+  const labels = { off: 'Repeat · Off', ayah: 'Repeat · Ayah', surah: 'Repeat · Surah' };
+  if (button) { button.textContent = labels[REPEAT_MODE]; button.setAttribute('aria-pressed', String(REPEAT_MODE !== 'off')); button.title = `Repeat mode: ${REPEAT_MODE}`; }
+  toast(labels[REPEAT_MODE]);
+}
+function toggleAudioAutoScroll() {
+  AUTO_SCROLL_AUDIO = !AUTO_SCROLL_AUDIO;
+  localStorage.setItem('annur_audio_scroll', String(AUTO_SCROLL_AUDIO));
+  const button = document.getElementById('autoScrollBtn');
+  if (button) { button.textContent = AUTO_SCROLL_AUDIO ? 'Follow ayah · On' : 'Follow ayah · Off'; button.setAttribute('aria-pressed', String(AUTO_SCROLL_AUDIO)); }
+  toast(AUTO_SCROLL_AUDIO ? 'Ayah follow is on' : 'Ayah follow is off');
+}
+function setAudioRate(value) {
+  const rate = Number(value);
+  if (!Number.isFinite(rate) || rate < .5 || rate > 2) return;
+  AUDIO_RATE = rate;
+  localStorage.setItem('annur_audio_rate', String(rate));
+  if (AUD) AUD.playbackRate = rate;
+  const select = document.getElementById('mpSpeed');
+  if (select) select.value = String(rate);
+}
 function seekA(e, bar) { if (!AUD || !AUD.duration) return; const r = bar.getBoundingClientRect(); AUD.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * AUD.duration; }
 function fmt(s) { return `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`; }
 function showAudioErr(uid) {
   const aw = document.getElementById('aw-' + uid);
-  if (!aw) return;
-  aw.innerHTML = `<div style="font-size:12.5px;color:var(--t3);width:100%">⚠️ Audio works once deployed. <a href="https://everyayah.com" target="_blank" style="color:var(--ac)">EveryAyah ↗</a></div>`;
+  if (aw) aw.innerHTML = `<div style="font-size:12.5px;color:var(--t3);width:100%">Audio unavailable right now. Check your connection or choose another reciter.</div>`;
+  const status = document.getElementById('mpReciter');
+  if (status) status.textContent = 'Audio unavailable · choose another reciter';
 }
 
 // ═══ MINI PLAYER ═══
 function showMiniPlayer(ref, ar) {
   document.getElementById('mpRef').textContent = ref;
   document.getElementById('mpAr').textContent = ar || '—';
+  const reciterSelect = document.getElementById('mpReciterSelect');
+  if (reciterSelect) { reciterSelect.innerHTML = reciterOptionsHtml(); reciterSelect.value = REC; }
+  const continuousButton = document.getElementById('mpContinuous');
+  if (continuousButton) {
+    continuousButton.textContent = CONTINUE_NEXT_SURAH ? 'Continuous · On' : 'Continuous · Off';
+    continuousButton.setAttribute('aria-pressed', String(CONTINUE_NEXT_SURAH));
+  }
+  const repeatButton = document.getElementById('mpRepeat');
+  if (repeatButton) { const labels = { off: 'Repeat · Off', ayah: 'Repeat · Ayah', surah: 'Repeat · Surah' }; const range = PLAY_MODE === 'range'; repeatButton.textContent = range ? 'Repeat · Range' : labels[REPEAT_MODE]; repeatButton.setAttribute('aria-pressed', String(range || REPEAT_MODE !== 'off')); repeatButton.title = range ? `Repeating ayat ${LOOP_SURAH}:${LOOP_START}–${LOOP_SURAH}:${LOOP_END}` : `Repeat mode: ${REPEAT_MODE}`; }
+  const speedSelect = document.getElementById('mpSpeed');
+  if (speedSelect) speedSelect.value = String(AUDIO_RATE);
+  updateAudioTime();
   document.getElementById('miniPlayer').classList.add('on');
 }
 function hideMiniPlayer() {
@@ -1000,20 +1547,35 @@ function hideMiniPlayer() {
 function closeMiniPlayer() { stopAud(); }
 function toggleMiniPP() {
   if (!AUD) return;
-  if (AUD.paused) { AUD.play(); updateMiniState(true); if (AUDID) setPI(AUDID, true); }
-  else { AUD.pause(); updateMiniState(false); if (AUDID) setPI(AUDID, false); }
+  if (AUD.paused) AUD.play().catch(() => toast('Playback could not resume. Tap play to try again.'));
+  else AUD.pause();
 }
 function updateMiniState(playing) {
   const btn = document.getElementById('mpPlay');
   if (!btn) return;
-  btn.innerHTML = playing
-    ? '<svg width="9" height="11" viewBox="0 0 9 11" fill="white"><rect x=".5" y=".5" width="3" height="10" rx="1"/><rect x="5.5" y=".5" width="3" height="10" rx="1"/></svg>'
-    : '<svg width="10" height="12" viewBox="0 0 11 13" fill="white"><path d="M2 1.5l8 5-8 5z"/></svg>';
+  btn.innerHTML = uiIcon(playing ? 'pause' : 'play', 15);
+  btn.setAttribute('aria-label', playing ? 'Pause recitation' : 'Resume recitation');
+}
+function updateAudioTime(audio = AUD) {
+  const label = document.getElementById('mpTime');
+  if (!label) return;
+  const elapsed = audio?.currentTime || 0;
+  const duration = Number.isFinite(audio?.duration) ? audio.duration : 0;
+  label.textContent = `${fmt(elapsed)} / ${fmt(duration)}`;
 }
 function seekMini(e, bar) {
   if (!AUD || !AUD.duration) return;
   const r = bar.getBoundingClientRect();
   AUD.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * AUD.duration;
+}
+function seekMiniKey(event) {
+  if (!AUD || !AUD.duration) return;
+  const steps = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -15, PageUp: 15 };
+  if (event.key === 'Home') AUD.currentTime = 0;
+  else if (event.key === 'End') AUD.currentTime = AUD.duration;
+  else if (steps[event.key]) AUD.currentTime = Math.max(0, Math.min(AUD.duration, AUD.currentTime + steps[event.key]));
+  else return;
+  event.preventDefault();
 }
 
 // ═══ PRAYER TIMES ═══

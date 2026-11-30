@@ -19,12 +19,16 @@ An Nur is open to sincere contributions from Muslims and respectful allies acros
 - Filter by Makki / Madani
 - Full surah reader with continuous scroll
 - Font size adjustment (A−/A+) — persists across sessions
-- **Play entire surah** with auto-advance between ayat
+- **Play entire surah ayah by ayah**, keeping the active verse highlighted in the reader
+- Visible continuous-play toggle in both the reader and persistent player; continues into the next surah through An-Nas
+- Playback speed plus repeat current ayah, repeat surah, or loop a chosen ayah range
+- Follow-ayah auto-scroll can be turned on or off
 - Bismillah shown at start of every surah (except At-Tawbah)
-- Per-ayah audio from 4 reciters: Mishary Alafasy, Abdul Basit, Maher Al-Muaiqly, Al-Minshawi
-- Seekable audio progress bar with current/total time
+- Eleven reciters with Murattal and Mujawwad options; chapter playback uses their ayah files
+- Persistent mini-player with previous/next controls, seek, and live reciter switching
+- Seekable audio progress bar with live elapsed time
 - Reciter preference saved in localStorage
-- Fallback URLs — if one reciter fails, auto-retries with Alafasy
+- Reciter fallback to Mishary Alafasy if a selected recording cannot load
 
 ### ✨ 99 Names of Allah (Al-Asma ul-Husna)
 - All 99 names with Arabic, transliteration, meaning, detailed description
@@ -209,7 +213,7 @@ Just **3 files** to deploy. Total size: ~150KB unzipped. Loads instantly.
 | **Frontend** | Plain HTML, CSS, JavaScript — no framework, no build |
 | **Fonts** | Fraunces (display) + Geist (body) + Amiri Quran (Arabic) via Google Fonts |
 | **Qur'an Data** | [Quran.com API v4](https://api-docs.quran.com/) — free, open, no key |
-| **Audio** | [EveryAyah.com](https://everyayah.com) — free MP3 CDN |
+| **Audio** | [Al Quran Cloud CDN](https://alquran.cloud/cdn) — free ayah MP3s, no API key |
 | **Prayer Times** | [Aladhan API](https://aladhan.com/prayer-times-api) — free |
 | **Storage** | localStorage (bookmarks, theme, reciter, tasbih) |
 | **Hosting** | Vercel / GitHub Pages / Netlify / any static host |
@@ -219,7 +223,7 @@ Just **3 files** to deploy. Total size: ~150KB unzipped. Loads instantly.
 ## 🌐 APIs Used (All Free, No Keys)
 
 1. **Quran.com API** — `api.quran.com/api/v4/quran/verses/uthmani` for Arabic and `/quran/translations/131` for Saheeh International English. Loads full surahs on demand.
-2. **EveryAyah** — `everyayah.com/data/{reciter}/{surah3}{ayah3}.mp3` for audio recitation
+2. **Al Quran Cloud audio CDN** — per-ayah recordings for synchronized reader playback, no key required
 3. **Aladhan** — `api.aladhan.com/v1/timings` for prayer times from GPS coordinates
 
 All APIs work on Vercel, GitHub Pages, Netlify, etc. They're blocked only in some sandboxed preview iframes.

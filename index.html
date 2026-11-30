@@ -7,7 +7,7 @@
 <meta name="keywords" content="Islamic app, Quran app, Qur'an online, read Quran, 99 Names of Allah, authentic hadith, prayer times, qibla finder, digital tasbih, duas, Islamic website, Muslim app, An Nur">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="An Nur">
-<meta name="theme-color" content="#faf9f5">
+<meta name="theme-color" content="#f5f1e6">
 <title>An Nur - Free Qur'an, Hadith, Prayer Times, Qibla & Tasbih</title>
 <link rel="canonical" href="https://an-nur-eosin.vercel.app/">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
@@ -92,7 +92,7 @@ window.setSeqDhikr = window.setSeqDhikr || function(idx) {
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200..500;1,9..144,200..400&family=Poppins:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Amiri+Quran&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200..500;1,9..144,200..400&family=Geist:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#faf9f5;--bg2:#ede9e0;--bg3:#fff;--bd1:rgba(0,0,0,.055);--bd2:rgba(0,0,0,.1);--bd3:rgba(0,0,0,.16);--t1:#141413;--t2:#4a4844;--t3:#8a8784;--t4:#b0aea5;--ac:#d97757;--ach:#c06030;--acs:rgba(217,119,87,.08);--acb:rgba(217,119,87,.2);--act:#a8431e;--gd:#c49a3c;--gds:rgba(196,154,60,.08);--gdb:rgba(196,154,60,.2);--sg:#788c5d;--sgs:rgba(120,140,93,.08);--sgb:rgba(120,140,93,.2);--bl:#6a9bcc;--bls:rgba(106,155,204,.08);--blb:rgba(106,155,204,.2);--sh1:0 1px 3px rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.06);--sh2:0 4px 14px rgba(0,0,0,.07),0 0 0 .5px rgba(0,0,0,.06);--sh3:0 8px 30px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.06);--r1:8px;--r2:12px;--r3:16px;--r4:20px;--fd:'Fraunces',Georgia,serif;--fb:'Poppins',Arial,sans-serif;--fl:'Lora',Georgia,serif;--fa:'Amiri Quran','Amiri',serif;--e:cubic-bezier(.4,0,.2,1)}
 [data-theme=dark]{--bg:#141413;--bg2:#1e1d1b;--bg3:#252321;--bd1:rgba(255,255,255,.05);--bd2:rgba(255,255,255,.09);--bd3:rgba(255,255,255,.14);--t1:#faf9f5;--t2:#b0aea5;--t3:#787572;--t4:#525050;--ac:#e88a6a;--ach:#f09878;--acs:rgba(232,138,106,.1);--acb:rgba(232,138,106,.22);--act:#f5a882;--gd:#d4a84b;--gds:rgba(212,168,75,.09);--gdb:rgba(212,168,75,.22);--sg:#8fac6e;--sgs:rgba(143,172,110,.09);--sgb:rgba(143,172,110,.22);--bl:#7aabdc;--bls:rgba(122,171,220,.09);--blb:rgba(122,171,220,.22);--sh1:0 1px 3px rgba(0,0,0,.35),0 0 0 .5px rgba(255,255,255,.04);--sh2:0 4px 14px rgba(0,0,0,.35);--sh3:0 8px 30px rgba(0,0,0,.45)}
@@ -590,6 +590,192 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
 .qset:hover{background:var(--bg2)}
 .qset.on{background:var(--acs);color:var(--act);border-color:var(--acb)}
 .bism-view{text-align:center;font-family:var(--fa);font-size:1.9rem;color:var(--t2);padding:1.3rem;margin-bottom:1.25rem;background:var(--bg3);border:.5px solid var(--gdb);border-radius:var(--r2);box-shadow:var(--sh1)}
+
+/* ── SETTINGS PAGE ──────────────────────────────────────────────── */
+.sett-group{background:var(--bg3);border:.5px solid var(--bd2);border-radius:var(--r3);margin-bottom:1.25rem;overflow:hidden;box-shadow:var(--sh1)}
+.sett-group-title{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding:.85rem 1.4rem .55rem;border-bottom:.5px solid var(--bd1);background:var(--bg2)}
+.sett-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.4rem;border-bottom:.5px solid var(--bd1);flex-wrap:wrap}
+.sett-row:last-child{border-bottom:none}
+.sett-row-info{flex:1;min-width:0}
+.sett-row-label{font-size:14px;font-weight:500;color:var(--t1);margin-bottom:2px}
+.sett-row-sub{font-size:12px;color:var(--t4);line-height:1.45}
+.sett-toggle-row{display:flex;gap:3px;background:var(--bg2);border:.5px solid var(--bd2);border-radius:22px;padding:3px}
+.sett-mode-btn{padding:5px 16px;font-size:12.5px;background:transparent;border:none;border-radius:18px;color:var(--t2);cursor:pointer;transition:all .18s var(--e);white-space:nowrap;font-family:var(--fb)}
+.sett-mode-btn.on{background:var(--bg3);color:var(--t1);box-shadow:var(--sh1);font-weight:500}
+.sett-colors{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.color-swatch{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:transform .18s var(--e),border-color .18s var(--e);outline:2px solid transparent;outline-offset:2px;position:relative}
+.color-swatch:hover{transform:scale(1.14)}
+.color-swatch.on{outline-color:var(--ac);transform:scale(1.1)}
+.sett-select{padding:7px 11px;font-size:13px;background:var(--bg2);border:.5px solid var(--bd2);border-radius:var(--r1);color:var(--t1);cursor:pointer;outline:none;font-family:var(--fb);transition:border-color .15s}
+.sett-select:focus{border-color:var(--acb);box-shadow:0 0 0 3px var(--acs)}
+.sett-danger-btn{padding:7px 16px;font-size:12.5px;background:transparent;border:.5px solid var(--bd2);border-radius:20px;color:var(--t3);cursor:pointer;transition:all .15s;font-family:var(--fb);white-space:nowrap}
+.sett-danger-btn:hover{background:#fef2f2;border-color:#fca5a5;color:#dc2626}
+[data-theme=dark] .sett-danger-btn:hover{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.4);color:#f87171}
+.sett-about-box{text-align:center;padding:1.8rem 1rem}
+.sett-about-lm{width:52px;height:52px;background:var(--acs);border:.5px solid var(--acb);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--fa);font-size:22px;color:var(--ac);margin:0 auto 1rem}
+.sett-about-name{font-family:var(--fd);font-size:1.7rem;font-weight:300;letter-spacing:-.03em;margin-bottom:.3rem}
+.sett-about-name em{font-style:italic;color:var(--ac)}
+.sett-about-sub{font-family:var(--fa);font-size:1rem;color:var(--t3);margin-bottom:.5rem}
+.sett-about-desc{font-size:12px;color:var(--t4);line-height:1.6}
+.sett-about-links{display:flex;justify-content:center;gap:.6rem;margin-top:1rem;flex-wrap:wrap}
+.sett-about-link{padding:6px 14px;font-size:12px;background:var(--bg2);border:.5px solid var(--bd2);border-radius:20px;color:var(--t2);cursor:pointer;transition:all .15s;text-decoration:none}
+.sett-about-link:hover{background:var(--acs);border-color:var(--acb);color:var(--act)}
+
+/* ── HINT BOXES ─────────────────────────────────────────────────── */
+.hint-box{display:flex;align-items:flex-start;gap:.8rem;background:var(--acs);border:.5px solid var(--acb);border-radius:var(--r3);padding:1rem 1.1rem;margin-bottom:1.5rem;animation:fu .35s var(--e)}
+.hint-icon{font-size:1.2rem;flex-shrink:0;margin-top:1px}
+.hint-content{flex:1;min-width:0}
+.hint-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--act);margin-bottom:.3rem}
+.hint-text{font-family:var(--fl);font-size:13.5px;color:var(--t2);line-height:1.65;font-style:italic}
+.hint-close{width:24px;height:24px;background:transparent;border:none;color:var(--t4);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:13px;padding:0;line-height:1;transition:all .15s}
+.hint-close:hover{background:var(--bg2);color:var(--t1)}
+
+/* ── AN NUR · COURTYARD OF LIGHT ───────────────────────────────── */
+:root{
+  --bg:#f5f0e2;--bg2:#eae2cf;--bg3:#fffaf0;
+  --bd1:rgba(37,67,51,.09);--bd2:rgba(37,67,51,.16);--bd3:rgba(37,67,51,.25);
+  --t1:#192d24;--t2:#4e6257;--t3:#78877c;--t4:#9ba69b;
+  --ac:#155b42;--ach:#0f4935;--acs:rgba(21,91,66,.09);--acb:rgba(21,91,66,.2);--act:#104c38;
+  --gd:#a8813d;--gds:rgba(168,129,61,.1);--gdb:rgba(168,129,61,.26);
+  --sg:#54765c;--sgs:rgba(84,118,92,.09);--sgb:rgba(84,118,92,.2);
+  --bl:#61798b;--bls:rgba(97,121,139,.09);--blb:rgba(97,121,139,.2);
+  --sh1:0 2px 7px rgba(33,50,38,.035);--sh2:0 12px 28px rgba(33,50,38,.075);--sh3:0 24px 65px rgba(16,37,25,.17);
+  --r1:7px;--r2:11px;--r3:16px;--r4:23px;--fd:'Fraunces',Georgia,serif;--fb:'Geist',-apple-system,BlinkMacSystemFont,sans-serif;--fl:'Lora',Georgia,serif;--fa:'Amiri Quran','Amiri',serif;--e:cubic-bezier(.2,.7,.2,1)
+}
+[data-theme=dark]{
+  --bg:#0d1812;--bg2:#14221a;--bg3:#1b2b21;--bd1:rgba(237,230,207,.09);--bd2:rgba(237,230,207,.16);--bd3:rgba(237,230,207,.25);
+  --t1:#f5efdf;--t2:#d0d2c5;--t3:#aab5a7;--t4:#879688;
+  --ac:#8ec5a1;--ach:#a8d5b7;--acs:rgba(142,197,161,.14);--acb:rgba(142,197,161,.28);--act:#b7dec3;
+  --gd:#e0c27f;--gds:rgba(224,194,127,.14);--gdb:rgba(224,194,127,.3);
+  --sg:#9dc5a0;--sgs:rgba(157,197,160,.13);--sgb:rgba(157,197,160,.25);
+  --bl:#a1b8c5;--bls:rgba(161,184,197,.12);--blb:rgba(161,184,197,.24);
+  --sh1:0 2px 7px rgba(0,0,0,.16);--sh2:0 14px 30px rgba(0,0,0,.2);--sh3:0 24px 65px rgba(0,0,0,.34)
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:radial-gradient(ellipse at 78% 0%,rgba(168,129,61,.06),transparent 35rem),var(--bg);font-family:var(--fb);font-size:14px;line-height:1.65;color:var(--t1)}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--gd) 62%,transparent);outline-offset:3px}
+::selection{background:var(--ac);color:#fffaf0}
+.bism-top{padding:10px 16px 8px;background:var(--bg2);border-bottom:1px solid var(--bd1)}
+.bism-ar{font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--ac);line-height:1.45}
+.bism-en{font-family:var(--fl);font-size:10.5px;color:var(--t3);letter-spacing:.025em}
+.bism-hijri{font-size:10px;color:var(--gd);letter-spacing:.08em;margin-top:2px}
+header{position:sticky;top:0;z-index:250;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--bd1);box-shadow:0 3px 15px rgba(24,45,32,.035)}
+.hi{max-width:1320px;height:76px;padding:0 clamp(18px,3vw,42px);gap:clamp(16px,2vw,30px)}
+.logo{gap:10px}.lm{width:39px;height:39px;border-radius:50% 50% 12px 12px;background:var(--ac);border:1px solid var(--gdb);color:#f5eddb;box-shadow:0 5px 13px rgba(21,91,66,.15);font-size:19px}
+.lt{font-size:21px;letter-spacing:-.045em}.lt em{color:var(--gd)}
+#nav{display:flex;align-items:center;justify-content:center;gap:3px;overflow:visible;flex:1}
+#nav .nb,#nav .nav-more>summary{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:9px 12px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--t2);font:500 12px/1.2 var(--fb);cursor:pointer;transition:color .18s,background .18s,border-color .18s}
+#nav .nb:hover,#nav .nav-more>summary:hover{color:var(--ac);background:var(--acs)}
+#nav .nb.on{position:relative;color:var(--ac);background:transparent;border-color:transparent}
+#nav .nb.on::after{content:'';position:absolute;left:14px;right:14px;bottom:1px;height:2px;background:var(--gd);border-radius:2px}
+.nav-more{position:relative;flex-shrink:0}.nav-more>summary{list-style:none}.nav-more>summary::-webkit-details-marker{display:none}.nav-more>summary span{margin-left:6px;color:var(--gd);font-size:15px}
+.nav-more>summary.on{color:var(--ac)!important;background:var(--acs)!important}
+.nav-more-menu{position:absolute;top:calc(100% + 13px);right:0;z-index:400;width:230px;padding:8px;background:var(--bg3);border:1px solid var(--gdb);border-radius:14px;box-shadow:var(--sh3);display:grid;gap:2px;animation:menuIn .16s var(--e)}
+.nav-more-menu::before{content:'';position:absolute;left:0;right:0;top:-14px;height:14px}
+#nav .nav-more-menu .nb{justify-content:flex-start;width:100%;padding:10px 12px;border-radius:9px;text-align:left}
+#nav .nav-more-menu .nb.on{background:var(--acs)}#nav .nav-more-menu .nb.on::after{display:none}
+@keyframes menuIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.he{gap:7px}.ib{width:38px;height:38px;border:1px solid var(--bd2);border-radius:50%;background:transparent;color:var(--t2)}.ib:hover{background:var(--gds);border-color:var(--gdb);color:var(--ac)}
+.hb{display:none}.page.on{display:block;animation:pageArrive .3s var(--e) both}@keyframes pageArrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.16fr) minmax(260px,.84fr);grid-template-areas:'label art' 'title art' 'copy art' 'search search';align-items:end;column-gap:clamp(22px,4vw,60px);row-gap:0;width:min(1240px,calc(100% - 56px));max-width:1240px;margin:35px auto 3px;padding:clamp(27px,4vw,54px) clamp(25px,5vw,72px) 30px;text-align:left;background:linear-gradient(115deg,#f8f3e7,#f0e8d6);border:1px solid var(--gdb);border-radius:5px 28px 5px 28px;box-shadow:var(--sh1)}
+[data-theme=dark] .hero{background:linear-gradient(115deg,#182b21,#1d3026)}
+.hero::before{content:'';position:absolute;z-index:-1;inset:10px;border:1px solid rgba(168,129,61,.13);border-radius:3px 22px 3px 22px;pointer-events:none}
+.hero-bg{position:absolute;z-index:-1;right:18%;top:-88px;width:340px;opacity:.055;pointer-events:none}.hero-bg g{fill:var(--ac)}
+.hero .eye{grid-area:label;justify-self:start;display:inline-flex;align-items:center;padding:0;margin:0 0 15px;border:0;background:none;color:var(--gd);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.h1{grid-area:title;max-width:760px;margin:0 0 15px;color:var(--t1);font-size:clamp(2.7rem,5vw,5rem);font-weight:350;line-height:.99;letter-spacing:-.065em}
+.h1 em{font-style:italic;color:var(--ac);font-weight:350}.h1 .ar{display:block;margin-top:16px;color:var(--t3);font-size:clamp(1.35rem,2.7vw,1.8rem);letter-spacing:0}
+.sub{grid-area:copy;max-width:445px;margin:0 0 23px 2px;padding-left:15px;border-left:1px solid var(--gd);color:var(--t2);font-size:13.5px;font-weight:400;line-height:1.8}
+.hero-art{grid-area:art;display:flex;align-items:center;justify-content:center;align-self:stretch;min-height:300px;padding:3px 0 18px}
+.hero-art-frame{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:min(100%,280px);min-height:330px;padding:56px 30px 36px;overflow:hidden;text-align:center;color:#f3eddf;background:radial-gradient(ellipse at 50% 20%,rgba(207,174,105,.12),transparent 52%),linear-gradient(150deg,#164b38,#10372c);border:1px solid rgba(178,145,80,.65);border-radius:150px 150px 4px 4px;box-shadow:0 14px 35px rgba(19,51,36,.14)}
+.hero-art-frame::before{content:'';position:absolute;inset:10px;border:1px solid rgba(216,186,124,.3);border-radius:145px 145px 2px 2px;pointer-events:none}
+.hero-art-frame::after{content:'۞';position:absolute;top:18px;left:50%;transform:translateX(-50%);font-family:var(--fa);font-size:22px;color:#d8bb77;opacity:.8}
+.hero-art-kicker{font-size:9px;letter-spacing:.22em;color:#d8bb77;margin-top:13px}
+.hero-art-ar{font-family:var(--fa);font-size:clamp(1.5rem,2.6vw,2rem);line-height:2.15;color:#f7f0df}
+.hero-art-translation{font-family:var(--fl);font-size:12px;line-height:1.65;color:#d9dfd2;font-style:italic}
+.hero-art-ref{font-size:9px;letter-spacing:.18em;color:#d8bb77}
+.sc{grid-area:search;position:relative;z-index:2;width:100%;max-width:800px;margin:9px 0 0}
+.sb{overflow:hidden;background:var(--bg3);border:1px solid var(--bd2);border-radius:13px;box-shadow:0 8px 22px rgba(37,55,40,.07);transition:border-color .18s,box-shadow .18s}
+.sb:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs),0 8px 22px rgba(37,55,40,.07)}
+.sr{padding:4px 7px 4px 15px;gap:10px}#sq{padding:13px 0;font-size:14px;font-weight:400}.sbtn{padding:9px 17px;background:var(--ac);border-radius:9px;font-size:12px;font-weight:600}.sbtn:hover{background:var(--ach)}
+.fb{padding:9px 13px 11px;border-top:1px solid var(--bd1);gap:5px}.fl{font-size:9px;color:var(--t4);text-transform:uppercase;letter-spacing:.14em;font-weight:600}.fc{padding:5px 10px;border:1px solid var(--bd2);border-radius:999px;background:transparent;color:var(--t2);font-size:10.5px}.fc:hover{background:var(--gds);border-color:var(--gdb);color:var(--act)}.fc.on{background:var(--acs);border-color:var(--acb);color:var(--act)}
+.hero .inspire-btn{padding:7px 12px;border-radius:999px;background:var(--bg3);border:1px solid var(--gdb);color:var(--ac)}.hero .inspire-btn:hover{background:var(--gds)}
+.sec{max-width:1240px;margin:0 auto;padding:2rem clamp(20px,4vw,54px)}
+.sh{align-items:baseline;margin-bottom:1.3rem;padding-bottom:.65rem;border-bottom:1px solid var(--bd2)}.st{font-size:1.35rem;font-weight:400;letter-spacing:-.035em}.sm{font-size:10.5px;color:var(--t3);letter-spacing:.04em}
+.stats{background:transparent;border:0;border-radius:0;box-shadow:none;margin-bottom:2.3rem}.stat{padding:13px 18px;border-right:1px solid var(--bd2)}.stat:first-child{padding-left:0}.sv{font-size:1.65rem;color:var(--ac)}.sv em{color:var(--gd);font-style:normal}.sl{font-size:10px;color:var(--t3);letter-spacing:.035em}
+.hint-box{background:var(--gds);border:1px solid var(--gdb);border-radius:4px 13px 13px 4px;padding:12px 15px;margin-bottom:1.25rem}.hint-label{color:var(--gd)}.hint-text{font-family:var(--fb);font-size:12px;font-style:normal;color:var(--t2)}
+.daily-grid{grid-template-columns:1.12fr .88fr;gap:13px;margin-bottom:2.4rem}.dcard{position:relative;overflow:hidden;padding:1.4rem 1.5rem;background:var(--bg3);border:1px solid var(--bd2);border-radius:4px 16px 4px 16px;box-shadow:var(--sh1)}.dcard::before{top:-54px;right:-38px;width:145px;height:145px;opacity:.65}.dcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.de{font-size:9px;letter-spacing:.14em;font-weight:650}.de.ac{color:var(--ac)}.de.gd{color:var(--gd)}.de.sg{color:var(--sg)}.de.bl{color:var(--bl)}.da{font-size:clamp(1.4rem,3.3vw,2rem);color:var(--ac)}.dt{font-family:var(--fl);font-size:.97rem;border-color:var(--gdb);color:var(--t2)}
+.qh-card,.card,.hcard,.story-card,.dua-card,.kut-card,.sett-group,.prayer-card,.ncard,.qibla-ctr,.tasbih-ctr{background:var(--bg3);border:1px solid var(--bd2);box-shadow:var(--sh1)}
+.qh-card{min-height:80px;padding:14px 15px;border-radius:3px 13px 3px 13px}.qh-card:hover,.card:hover,.hcard:hover,.story-card:hover,.dua-card:hover{border-color:var(--gdb);box-shadow:var(--sh2)}.qh-ico{width:40px;height:40px;background:var(--gds);border:1px solid var(--gdb);border-radius:50%;color:var(--ac)}.qh-title{font-size:14px}.qh-sub{color:var(--t3);font-size:10px}
+.card,.hcard,.story-card,.dua-card,.kut-card{border-radius:4px 14px 4px 14px;padding:clamp(1rem,2.3vw,1.55rem)}.card:hover{transform:translateY(-1px)}.arabic,.name-ar,.dua-ar,.h-ar{color:var(--ac)}.trs,.h-txt,.hadith-text,.dua-en{border-left-color:var(--gdb)}.cr{color:var(--ac)}
+.sr2{background:var(--bg3);border:1px solid var(--bd1);border-radius:10px;padding:11px 13px;box-shadow:none}.sr2:hover{background:var(--gds);border-color:var(--gdb);transform:translateY(-1px)}.sr2::before{display:none}.sn2{border-radius:50%;background:var(--bg2);color:var(--ac);border:1px solid var(--bd1)}.se{font-weight:550}.ss{color:var(--t3)}
+.ncard{border-radius:4px 13px 4px 13px;padding:1rem .75rem}.ncard:hover{background:var(--gds);border-color:var(--gdb)}.n-tr{color:var(--gd)}
+.si2,.com-input,.com-name{background:var(--bg3);border:1px solid var(--bd2);border-radius:10px;padding:10px 13px;color:var(--t1)}.si2:focus,.com-input:focus,.com-name:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs);outline:none}
+.pill,.dua-cat-pill,.h-auth,.sr2-type{font-size:10px;letter-spacing:.025em}.story-lesson{background:var(--gds);border-left-color:var(--gd)}.story-lesson strong{color:var(--act)}
+.prayer-grid{gap:10px}.prayer-card{border-radius:4px 14px 4px 14px;padding:1rem}.prayer-card.next{border-color:var(--gdb);background:var(--gds)}.p-name{color:var(--t3);font-size:9px;letter-spacing:.14em}.p-time{color:var(--ac);font-size:1.8rem}.p-next{color:var(--gd)}.pcd{border:1px solid var(--gdb);border-radius:4px 16px 4px 16px;background:linear-gradient(110deg,var(--gds),var(--bg3))}.pcd-lbl,.pcd-timer{color:var(--ac)}
+.tasbih-ctr{max-width:500px;border-radius:4px 28px 4px 28px;padding:clamp(1.5rem,4vw,2.8rem);background:linear-gradient(160deg,var(--bg3),var(--bg2))}.tasbih-dhikr,.tasbih-count{color:var(--ac)}.tasbih-btn{background:var(--ac);box-shadow:0 9px 25px rgba(21,91,66,.26)}.tasbih-btn:hover{background:var(--ach)}.tas-seq-btn.on{background:var(--ac);border-color:var(--ac)}
+.qibla-ctr{border-radius:4px 24px 4px 24px}.compass{border-color:var(--gdb);background:radial-gradient(circle,var(--bg3),var(--bg2));box-shadow:inset 0 0 0 9px var(--bg3),0 0 0 1px var(--gdb)}.needle{background:linear-gradient(to bottom,var(--gd) 0 50%,var(--ac) 50%)}.qibla-dir{color:var(--ac)}
+.kut-card{border-radius:4px 18px 4px 18px}.kut-thumb{background:linear-gradient(135deg,var(--acs),var(--gds));border:1px solid var(--gdb);border-radius:3px 14px 3px 14px}.play-big{background:var(--ac)}.kut-btn,.com-post-btn,.ref-post-btn{background:var(--ac);color:#fffaf0;border-radius:9px}.kut-btn:hover,.com-post-btn:hover,.ref-post-btn:hover{background:var(--ach)}
+.sett-group{border-radius:4px 15px 4px 15px}.sett-group-title{background:var(--bg2);letter-spacing:.13em}.sett-row{padding:1rem 1.25rem}.sett-danger-btn{border-radius:999px;color:var(--ac);border-color:var(--acb)}.sett-danger-btn:hover{background:var(--acs);border-color:var(--acb);color:var(--act)}
+.mark{background:var(--gds);color:var(--act)}mark{background:var(--gds);color:var(--act);border-radius:2px;padding:0 2px}
+.fscreen{background:var(--bg)}.fs-head{background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--bd1);backdrop-filter:blur(14px)}.fs-title{font-family:var(--fd);letter-spacing:-.035em}.fs-close{border-radius:50%;background:var(--bg3);border:1px solid var(--bd1)}.qset,.jump-inp,.jump-btn{border-radius:9px}.qset.on,.jump-btn{background:var(--ac);border-color:var(--ac);color:#fffaf0}
+.share-modal{background:rgba(11,30,21,.46)}.share-box{border:1px solid var(--gdb);border-radius:5px 20px 5px 20px;box-shadow:var(--sh3)}.share-en{border-left-color:var(--gdb)}.share-watermark{color:var(--gd)}
+.toast{border:1px solid var(--gdb);border-radius:12px;box-shadow:var(--sh2)}.td{background:var(--ac)}
+.mini-player{border:1px solid var(--gdb);border-radius:14px;background:var(--bg3);box-shadow:var(--sh3)}.mp-ico{background:var(--ac);color:#f5eddb;border:1px solid var(--gdb)}.mp-play,.pc{background:var(--ac)}
+footer{border-top:1px solid var(--bd1);background:color-mix(in srgb,var(--bg2) 42%,transparent);padding-top:2.2rem;padding-bottom:2.2rem}.fl2 em{color:var(--gd)}.fls a:hover{color:var(--ac)}
+@media(max-width:1050px){
+  .hi{gap:12px;padding-inline:20px}.logo{gap:8px}.lt{font-size:19px}#nav .nb,#nav .nav-more>summary{padding-inline:8px;font-size:11px}
+}
+@media(max-width:950px){
+  .hi{height:66px}.hb{display:flex}#nav{display:none}.bot-nav{display:flex;left:13px;right:13px;bottom:calc(9px + env(safe-area-inset-bottom));min-height:64px;padding:6px 5px max(6px,env(safe-area-inset-bottom));border:1px solid var(--gdb);border-radius:17px 17px 8px 8px;background:color-mix(in srgb,var(--bg3) 96%,transparent);box-shadow:0 12px 30px rgba(21,47,31,.13)}body{padding-bottom:92px}.bn-i{gap:3px;padding:4px 3px 0;font-size:9px;color:var(--t3)}.bn-i.on{color:var(--ac)}.bn-i svg{width:20px;height:20px}.bn-ind{background:var(--gd)}
+  .mn{align-items:stretch;justify-content:flex-start;gap:3px;overflow-y:auto;padding:78px 18px max(24px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 97%,transparent)}.mn .nb{width:min(100%,520px);margin:0 auto;text-align:left;padding:12px 15px;border:1px solid transparent;border-radius:9px;font-size:14px;color:var(--t2)}.mn .nb:hover,.mn .nb:focus-visible{background:var(--gds);border-color:var(--gdb);color:var(--act)}.mnx{position:fixed;top:12px;right:14px;width:42px;height:42px;border-radius:50%;background:var(--bg3);border-color:var(--bd1);z-index:1}
+  .hero{width:calc(100% - 28px);margin-top:17px;padding:30px 25px 24px;column-gap:20px}.hero-art{min-height:270px}.hero-art-frame{min-height:285px;width:min(100%,230px);padding:48px 22px 28px}.h1{font-size:clamp(2.5rem,6vw,4rem)}.sec{padding:1.55rem 1.1rem}.mini-player{bottom:calc(81px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto}
+}
+@media(max-width:640px){
+  .bism-top{padding:8px 12px 7px}.bism-ar{font-size:1rem}.bism-en{font-size:9px}.hi{height:60px;padding:0 14px}.lm{width:35px;height:35px}.lt{font-size:18px}.he{gap:5px}.ib{width:35px;height:35px}
+  .hero{grid-template-columns:minmax(0,1fr) 112px;grid-template-areas:'label art' 'title title' 'copy copy' 'search search';width:calc(100% - 20px);padding:24px 17px 18px;border-radius:4px 20px 4px 20px;column-gap:7px}.hero .eye{font-size:8px;letter-spacing:.12em;align-self:end}.hero-art{min-height:0;padding:0;justify-content:flex-end}.hero-art-frame{min-height:138px;width:105px;padding:22px 10px 10px;gap:5px;border-radius:60px 60px 3px 3px}.hero-art-frame::before{inset:5px;border-radius:56px 56px 2px 2px}.hero-art-frame::after{top:5px;font-size:13px}.hero-art-kicker{display:none}.hero-art-ar{font-size:13px;line-height:1.7}.hero-art-translation{display:none}.hero-art-ref{font-size:7.5px;letter-spacing:.1em}.h1{font-size:clamp(2.25rem,10vw,3.35rem);line-height:1.02;margin:13px 0 8px}.h1 .ar{font-size:1.35rem;margin-top:11px}.sub{font-size:12px;line-height:1.7;margin:0 0 15px;padding-left:10px}.sc{margin:0}.sr{padding:2px 5px 2px 10px;gap:7px}#sq{font-size:13px;padding:12px 0}.sbtn{padding:8px 11px;font-size:11px}.fb{gap:4px;padding:8px 8px 10px}.fc{padding:5px 8px;font-size:9.5px}.sec{padding:1.25rem .8rem}.sh{align-items:flex-start}.sm{max-width:48%;text-align:right;font-size:9px}.stats{grid-template-columns:repeat(2,1fr);margin-bottom:1.6rem}.stat{padding:12px!important;border-right:1px solid var(--bd1);border-bottom:1px solid var(--bd1)}.stat:nth-child(even){border-right:0}.stat:nth-last-child(-n+2){border-bottom:0}.daily-grid{grid-template-columns:1fr;gap:9px}.dcard{padding:1rem 1.05rem;border-radius:3px 13px 3px 13px}.da{font-size:1.4rem}.dt{font-size:.9rem;padding-left:10px}.qh-card{padding:12px;border-radius:3px 12px 3px 12px}.qh-ico{width:36px;height:36px}.card,.hcard,.story-card,.dua-card{padding:.9rem;border-radius:3px 12px 3px 12px}.ch{gap:5px}.cbs{gap:3px}.cb{width:29px;height:29px}.names-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.share-box{padding:1.15rem}.mini-player{bottom:calc(78px + env(safe-area-inset-bottom));left:10px;right:10px}
+}
+/* Shared surface rhythm: keep the editorial geometry, give each content card the same calm radius and spacing. */
+.hero{border-radius:16px 28px 16px 28px}
+.hero-art{min-height:270px}.hero-art-frame{width:min(100%,258px);min-height:300px}
+.sec{padding-top:clamp(1.35rem,3vw,2rem);padding-bottom:clamp(1.35rem,3vw,2rem)}
+.sh{gap:12px}
+.dcard,.qh-card,.card,.hcard,.story-card,.dua-card,.kut-card,.sett-group,.prayer-card,.ncard,.qibla-ctr,.tasbih-ctr,.share-box,.pcd{border-radius:14px}
+.sr2,.kut-thumb,.bism-view{border-radius:12px}
+.dcard,.card,.hcard,.story-card,.dua-card,.kut-card,.sett-group,.prayer-card,.ncard{transition:border-color .18s var(--e),box-shadow .18s var(--e),background-color .18s var(--e)}
+.card:hover,.dcard:hover,.qh-card:hover,.hcard:hover,.story-card:hover,.dua-card:hover{transform:translateY(-1px)}
+.card.audio-active{border-color:var(--gd);box-shadow:0 0 0 2px var(--gds),var(--sh2);background:color-mix(in srgb,var(--bg3) 96%,var(--gds))}
+.quran-settings{gap:8px}.qset{min-height:34px;padding:7px 11px}
+@media(max-width:640px){.hero{border-radius:4px 20px 4px 20px}.hero-art-frame{width:105px;min-height:138px}.sec{padding-top:1.25rem;padding-bottom:1.25rem}.dcard,.qh-card,.card,.hcard,.story-card,.dua-card,.kut-card,.sett-group,.prayer-card,.ncard,.qibla-ctr,.tasbih-ctr{border-radius:12px}}
+[data-theme="dark"]{color-scheme:dark}
+[data-theme="dark"] body{background:radial-gradient(ellipse at 80% -8%,rgba(224,194,127,.07),transparent 34rem),var(--bg)}
+[data-theme="dark"] .hero{background:linear-gradient(115deg,#14271d,#192c22);border-color:var(--gdb)}
+[data-theme="dark"] .hero-art-frame{background:radial-gradient(ellipse at 50% 18%,rgba(224,194,127,.16),transparent 52%),linear-gradient(150deg,#1c4934,#102d21);box-shadow:0 20px 50px rgba(0,0,0,.28)}
+[data-theme="dark"] .qset.on,[data-theme="dark"] .jump-btn,[data-theme="dark"] .sbtn,[data-theme="dark"] .mp-play,[data-theme="dark"] .pc,[data-theme="dark"] .tasbih-btn,[data-theme="dark"] .play-big{color:#102018}
+[data-theme="dark"] .mp-play:hover,[data-theme="dark"] .pc:hover{background:var(--ach);color:#102018}
+[data-theme="dark"] option{background:var(--bg3);color:var(--t1)}
+button svg{flex:none}
+/* Playback is a persistent, compact dock: controls stay reachable while the reader closes. */
+.mini-player{display:grid;grid-template-columns:36px minmax(140px,1fr) auto auto auto 76px minmax(170px,210px) 28px;grid-template-rows:auto auto;grid-template-areas:'icon info controls mode repeat speed reciter close' 'progress progress progress progress progress progress progress progress';gap:8px 9px;padding:11px 14px 9px;align-items:center;max-width:920px;border-radius:16px;}
+.mp-ico{grid-area:icon;width:36px;height:36px;border-radius:50%;background:var(--gds);color:var(--gd);border-color:var(--gdb);font-size:16px}
+.mp-info{grid-area:info;display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px;row-gap:1px;min-width:0}
+.mp-ref{font-size:10px;letter-spacing:.04em;color:var(--act);margin:0}.mp-ar{font-size:.9rem;grid-column:1/-1}.mp-reciter-label{font-size:9px;color:var(--t4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-controls{grid-area:controls;display:flex;align-items:center;gap:5px}.mp-play{width:34px;height:34px;background:var(--ac);box-shadow:0 3px 9px var(--acs)}.mp-skip{width:28px;height:30px;border:1px solid var(--bd1);border-radius:9px;background:var(--bg2);color:var(--t2);cursor:pointer;display:grid;place-items:center}.mp-skip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mp-skip:hover{color:var(--act);border-color:var(--gdb);background:var(--gds)}
+.mp-reciter-select{grid-area:reciter;width:100%;padding:8px 10px;border:1px solid var(--bd1);border-radius:9px;background:var(--bg2);color:var(--t1);font:500 11px var(--fb);outline:none}.mp-reciter-select:focus,.reciter-select:focus,.mp-speed:focus{border-color:var(--gdb);box-shadow:0 0 0 3px var(--gds)}
+.mp-mode{grid-area:mode;white-space:nowrap;padding:8px 10px;border:1px solid var(--gdb);border-radius:999px;background:var(--gds);color:var(--act);font:600 10px var(--fb);cursor:pointer}.mp-mode[aria-pressed="false"]{border-color:var(--bd2);background:var(--bg2);color:var(--t3)}
+.mp-repeat{grid-area:repeat;white-space:nowrap;padding:8px 10px;border:1px solid var(--bd1);border-radius:999px;background:var(--bg2);color:var(--t3);font:600 10px var(--fb);cursor:pointer}.mp-repeat[aria-pressed="true"]{border-color:var(--gdb);background:var(--gds);color:var(--act)}
+.repeat-range{position:relative;cursor:pointer}.repeat-range>summary{list-style:none;white-space:nowrap}.repeat-range>summary::-webkit-details-marker{display:none}.repeat-range-menu{position:absolute;z-index:20;top:calc(100% + 8px);left:0;display:flex;align-items:center;gap:8px;padding:10px;background:var(--bg3);border:1px solid var(--gdb);border-radius:12px;box-shadow:var(--sh3);cursor:default}.repeat-range-menu label{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t2)}.repeat-range-menu input{width:62px;padding:6px;border:1px solid var(--bd2);border-radius:7px;background:var(--bg2);color:var(--t1);font:inherit}.repeat-range-menu button{white-space:nowrap;padding:7px 10px;border:1px solid var(--gdb);border-radius:8px;background:var(--gds);color:var(--act);font:600 11px var(--fb);cursor:pointer}
+@media(max-width:640px){.repeat-range-menu{left:auto;right:0;gap:5px;padding:8px}.repeat-range-menu input{width:52px}}
+.mp-speed{grid-area:speed;width:100%;padding:8px 8px;border:1px solid var(--bd1);border-radius:9px;background:var(--bg2);color:var(--t1);font:500 11px var(--fb);outline:none}
+.mp-progress-wrap{grid-area:progress;display:flex;align-items:center;gap:10px;min-width:0}.mp-time{min-width:72px;font:500 10px var(--fb);font-variant-numeric:tabular-nums;color:var(--t3)}.mp-prog{flex:1;width:100%;height:4px;background:var(--bd2);border-radius:9px;cursor:pointer;overflow:hidden}.mp-fill{height:100%;background:linear-gradient(90deg,var(--sg),var(--gd));transition:width .12s linear}.mp-close2{grid-area:close}.mp-close2:hover{border-color:var(--gdb);background:var(--gds);color:var(--act)}
+.reciter-setting{gap:7px}.reciter-select{max-width:175px;border:0;background:transparent;color:inherit;font:inherit;outline:none;cursor:pointer}.reciter-setting:focus-within{border-color:var(--gdb);box-shadow:0 0 0 3px var(--gds)}.qset[aria-pressed="true"]{color:var(--act);border-color:var(--gdb);background:var(--gds)}
+@media(max-width:640px){
+  .mini-player{grid-template-columns:32px minmax(0,1fr) 28px;grid-template-rows:auto auto auto auto auto;grid-template-areas:'icon info close' 'controls mode repeat' 'reciter reciter reciter' 'speed speed speed' 'progress progress progress';gap:7px 9px;padding:9px 11px 8px;max-width:none}
+  .mp-ico{width:32px;height:32px}.mp-info{grid-template-columns:1fr;row-gap:1px}.mp-ref{font-size:9px}.mp-ar{font-size:.82rem;grid-column:auto}.mp-reciter-label{display:none}.mp-controls{justify-content:flex-start}.mp-play{width:31px;height:31px}.mp-skip{width:27px;height:29px}.mp-reciter-select{font-size:10.5px;padding:7px 9px}.mp-mode,.mp-repeat{justify-self:stretch;text-align:center;padding:7px 7px;font-size:9px}.mp-speed{font-size:10px;padding:7px 9px}.mp-time{font-size:9px;min-width:64px}.mp-prog{height:4px}
+  .quran-settings{align-items:stretch}.reciter-setting{flex:1 1 100%;justify-content:space-between}.reciter-select{max-width:72%;min-width:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -606,23 +792,31 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
       <div class="lm">ن</div>
       <span class="lt">An <em>Nur</em></span>
     </div>
-    <nav id="nav">
-      <button class="nb on" onclick="goPage('home')">Home</button>
-      <button class="nb" onclick="goPage('surahs')">Qur'an</button>
-      <button class="nb" onclick="goPage('names')">99 Names</button>
-      <button class="nb" onclick="goPage('hadith')">Hadith</button>
-      <button class="nb" onclick="goPage('stories')">Stories</button>
-      <button class="nb" onclick="goPage('prayer')">Prayer</button>
-      <button class="nb" onclick="goPage('tasbih')">Tasbih</button>
-      <button class="nb" onclick="goPage('qibla')">Qibla</button>
-      <button class="nb" onclick="goPage('duas')">Du'as</button>
-      <button class="nb" onclick="goPage('khutbah')">Khutbah</button>
-      <button class="nb" onclick="goPage('community')">Community</button>
-      <button class="nb" onclick="goPage('bookmarks')">Saved</button>
-      <button class="nb" onclick="goPage('sadqa')">Sadqa</button>
+    <nav id="nav" aria-label="Main navigation">
+      <button class="nb on" data-p="home" onclick="goPage('home')">Home</button>
+      <button class="nb" data-p="surahs" onclick="goPage('surahs')">Qur'an</button>
+      <button class="nb" data-p="names" onclick="goPage('names')">99 Names</button>
+      <button class="nb" data-p="hadith" onclick="goPage('hadith')">Hadith</button>
+      <button class="nb" data-p="prayer" onclick="goPage('prayer')">Prayer</button>
+      <button class="nb" data-p="tasbih" onclick="goPage('tasbih')">Tasbih</button>
+      <details class="nav-more">
+        <summary aria-label="More pages">Explore <span aria-hidden="true">⌄</span></summary>
+        <div class="nav-more-menu">
+          <button class="nb" data-p="stories" onclick="goPage('stories');this.closest('details').removeAttribute('open')">Stories</button>
+          <button class="nb" data-p="qibla" onclick="goPage('qibla');this.closest('details').removeAttribute('open')">Qibla</button>
+          <button class="nb" data-p="duas" onclick="goPage('duas');this.closest('details').removeAttribute('open')">Du'as & adhkar</button>
+          <button class="nb" data-p="khutbah" onclick="goPage('khutbah');this.closest('details').removeAttribute('open')">Friday khutbah</button>
+          <button class="nb" data-p="community" onclick="goPage('community');this.closest('details').removeAttribute('open')">Community</button>
+          <button class="nb" data-p="bookmarks" onclick="goPage('bookmarks');this.closest('details').removeAttribute('open')">Saved items</button>
+          <button class="nb" data-p="sadqa" onclick="goPage('sadqa');this.closest('details').removeAttribute('open')">Sadqa</button>
+          <button class="nb" data-p="about" onclick="goPage('about');this.closest('details').removeAttribute('open')">About</button>
+          <button class="nb" data-p="settings" onclick="goPage('settings');this.closest('details').removeAttribute('open')">Settings</button>
+        </div>
+      </details>
     </nav>
     <div class="he">
       <button class="ib" onclick="toggleTheme()" title="Theme"><svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7.5" cy="7.5" r="3.2"/><path d="M7.5 1v1.2M7.5 12.8V14M1 7.5h1.2M12.8 7.5H14M3 3l.85.85M11.15 11.15l.85.85M11.15 3l-.85.85M3 11.15l.85.85"/></svg></button>
+      <button class="ib" onclick="goPage('settings')" title="Settings" id="hdr-settings-btn"><svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="2.2"/><path d="M7.5 1v1.5M7.5 12.5V14M1 7.5h1.5M12.5 7.5H14M2.7 2.7l1.06 1.06M11.24 11.24l1.06 1.06M11.24 3.76l-1.06 1.06M3.76 11.24l-1.06 1.06"/></svg></button>
       <button class="ib hb" onclick="document.getElementById('mn').classList.add('on')"><svg width="14" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 1h13M1 6h13M1 11h13"/></svg></button>
     </div>
   </div>
@@ -644,6 +838,7 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
   <button class="nb" onclick="goPage('bookmarks');closeMobile()">Saved</button>
   <button class="nb" onclick="goPage('sadqa');closeMobile()">Sadqa 🤍</button>
   <button class="nb" onclick="goPage('about');closeMobile()">About</button>
+  <button class="nb" onclick="goPage('settings');closeMobile()">⚙ Settings</button>
 </div>
 
 <!-- BOTTOM NAV -->
@@ -682,14 +877,22 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
         </g>
       </svg>
     </div>
-    <div class="eye">✦ Free forever · For the Ummah</div>
-    <h1 class="h1">Qur'an · Hadith<br><em>& The Names of Allah</em><span class="ar">النور في كلام الله</span></h1>
-    <p class="sub">A complete daily companion — all 114 surahs, 99 Names of Allah, authentic hadith, Prophet stories, prayer times, qibla, and digital tasbih. Updates daily.</p>
+    <div class="eye">A daily companion for a life of remembrance</div>
+    <h1 class="h1">A quieter way<br>to <em>come closer.</em><span class="ar">النور في كلام الله</span></h1>
+    <p class="sub">Qur'an, prayer, and reflection — gathered in one peaceful place for the moments that matter.</p>
+    <div class="hero-art" role="img" aria-label="Ayat an-Nur, verse 35 of Surah An-Nur">
+      <div class="hero-art-frame">
+        <div class="hero-art-kicker">AYAT AN-NUR</div>
+        <div class="hero-art-ar" lang="ar" dir="rtl">اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ</div>
+        <div class="hero-art-translation">“Allah is the Light of the heavens and the earth.”</div>
+        <div class="hero-art-ref">AN-NUR · 24:35</div>
+      </div>
+    </div>
     <div class="sc">
       <div class="sb">
         <div class="sr">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color:var(--t4);flex-shrink:0"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
-          <input id="sq" type="text" placeholder="Search 6,236 ayat, names, hadith… or try 2:255" autocomplete="off" oninput="onInput()" onkeydown="if(event.key==='Enter')doSearch()"/>
+          <input id="sq" type="text" aria-label="Search Qur'an verses and An Nur content" placeholder="Search 6,236 ayat, names, hadith… or try 2:255" autocomplete="off" oninput="onInput()" onkeydown="if(event.key==='Enter')doSearch()"/>
           <button class="sbtn" onclick="doSearch()">Search</button>
         </div>
         <div class="fb">
@@ -730,6 +933,14 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
       </div>
 
       <div class="sh"><h2 class="st">Today's Reflections</h2><span class="sm" id="tod"></span></div>
+      <div class="hint-box" data-hint="home-daily">
+        <span class="hint-icon">💡</span>
+        <div class="hint-content">
+          <div class="hint-label">Daily Tip</div>
+          <div class="hint-text">Cards refresh every day with a new ayah, name of Allah, hadith, and story. Tap the ⭐ on any card to bookmark it for later — find all saved items in <strong>Saved</strong>.</div>
+        </div>
+        <button class="hint-close" onclick="dismissHint(this)" title="Dismiss">✕</button>
+      </div>
       <div class="daily-grid">
         <div class="dcard ayah" id="d-ayah"></div>
         <div class="dcard name" id="d-name"></div>
@@ -757,6 +968,14 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
 <div id="page-surahs" class="page">
   <section class="sec">
     <div class="sh"><h2 class="st">The Complete Qur'an</h2><span class="sm">114 Surahs · 6,236 Ayat</span></div>
+    <div class="hint-box" data-hint="surahs-tips">
+      <span class="hint-icon">📖</span>
+      <div class="hint-content">
+        <div class="hint-label">Reading Tips</div>
+        <div class="hint-text">Tap any surah to open the full text. Inside the reader, use <strong>+/−</strong> to resize Arabic text and tap the <strong>🔊</strong> icon next to any ayah to hear it recited. Your reading progress is saved automatically.</div>
+      </div>
+      <button class="hint-close" onclick="dismissHint(this)" title="Dismiss">✕</button>
+    </div>
     <div class="read-bar">
       <span class="read-lbl">Progress: <strong id="readCount">0</strong> / 114 surahs read</span>
       <div class="read-track"><div class="read-fill" id="readFill" style="width:0%"></div></div>
@@ -827,6 +1046,14 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
 <div id="page-prayer" class="page">
   <section class="sec">
     <div class="sh"><h2 class="st">Prayer Times</h2><span class="sm" id="prLoc">Getting location…</span></div>
+    <div class="hint-box" data-hint="prayer-tips">
+      <span class="hint-icon">🕌</span>
+      <div class="hint-content">
+        <div class="hint-label">Prayer Times</div>
+        <div class="hint-text">Times are calculated from your live GPS location using the Hanafi or majority calculation method. Allow location access when prompted — no data leaves your device. Times update automatically when you revisit this page.</div>
+      </div>
+      <button class="hint-close" onclick="dismissHint(this)" title="Dismiss">✕</button>
+    </div>
     <div id="prBody">
       <div class="ld on"><div class="d"></div><div class="d"></div><div class="d"></div></div>
     </div>
@@ -837,6 +1064,14 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
 <div id="page-tasbih" class="page">
   <section class="sec">
     <div class="sh"><h2 class="st">Digital Tasbih</h2><span class="sm" id="tCycleLabel">0 cycles today</span></div>
+    <div class="hint-box" data-hint="tasbih-tips">
+      <span class="hint-icon">📿</span>
+      <div class="hint-content">
+        <div class="hint-label">Tasbih Guide</div>
+        <div class="hint-text">One full cycle = SubhanAllah × 33 → Alhamdulillah × 33 → Allahu Akbar × 34. The app steps through them automatically. Your daily count and streak are saved — tap the sequence buttons below to jump to any dhikr.</div>
+      </div>
+      <button class="hint-close" onclick="dismissHint(this)" title="Dismiss">✕</button>
+    </div>
     <div class="tasbih-ctr">
       <div class="tasbih-dhikr" id="tDhikr">سُبْحَانَ اللَّهِ</div>
       <div class="tasbih-tr" id="tTr">SubhanAllah — Glory be to Allah</div>
@@ -924,10 +1159,34 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem">
       <div style="background:var(--bg3);border:.5px solid var(--bd2);border-radius:var(--r3);padding:1.4rem;box-shadow:var(--sh1)"><h3 style="font-family:var(--fd);font-weight:400;margin-bottom:.6rem">What is An Nur?</h3><p style="font-size:13px;color:var(--t2);line-height:1.7;font-weight:300">A complete free Islamic companion: Qur'an (all 6,236 ayat via Quran.com), 99 Names, authentic hadith, stories, prayer times, qibla, and digital tasbih. Built as sadaqah jariyah.</p></div>
       <div style="background:var(--bg3);border:.5px solid var(--bd2);border-radius:var(--r3);padding:1.4rem;box-shadow:var(--sh1)"><h3 style="font-family:var(--fd);font-weight:400;margin-bottom:.6rem">Daily Content</h3><p style="font-size:13px;color:var(--t2);line-height:1.7;font-weight:300">Every day brings a new ayah, name, hadith, and story — automatically rotating from curated collections.</p></div>
-      <div style="background:var(--bg3);border:.5px solid var(--bd2);border-radius:var(--r3);padding:1.4rem;box-shadow:var(--sh1)"><h3 style="font-family:var(--fd);font-weight:400;margin-bottom:.6rem">Sources</h3><p style="font-size:13px;color:var(--t2);line-height:1.7;font-weight:300">Qur'an: Quran.com API (Saheeh Int'l) · Hadith: Bukhari, Muslim, 40 Nawawi · Audio: EveryAyah.com · Prayer times: Aladhan · All authentic.</p></div>
+      <div style="background:var(--bg3);border:.5px solid var(--bd2);border-radius:var(--r3);padding:1.4rem;box-shadow:var(--sh1)"><h3 style="font-family:var(--fd);font-weight:400;margin-bottom:.6rem">Sources</h3><p style="font-size:13px;color:var(--t2);line-height:1.7;font-weight:300">Qur'an: Quran.com API (Saheeh Int'l) · Hadith: Bukhari, Muslim, 40 Nawawi · Recitation audio: Al Quran Cloud · Prayer times: Aladhan.</p></div>
       <div style="background:var(--bg3);border:.5px solid var(--bd2);border-radius:var(--r3);padding:1.4rem;box-shadow:var(--sh1)"><h3 style="font-family:var(--fd);font-weight:400;margin-bottom:.6rem">Free Forever</h3><p style="font-size:13px;color:var(--t2);line-height:1.7;font-weight:300">No ads, no tracking, no accounts. Single HTML file. Deploy anywhere. Open source.</p></div>
     </div>
     <div style="text-align:center;padding:2rem;background:var(--bg3);border:.5px solid var(--bd2);border-radius:var(--r3);margin-top:1rem"><p style="font-family:var(--fa);font-size:1.7rem;color:var(--t2);margin-bottom:.75rem">اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ</p><p style="font-family:var(--fd);font-style:italic;color:var(--t3)">"Allah is the Light of the heavens and the earth." — An-Nur 24:35</p><p style="font-size:12px;color:var(--t4);margin-top:1rem">May Allah accept it. 🤍</p></div>
+  </section>
+</div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page">
+  <section class="sec">
+    <div class="sh"><h2 class="st">Settings</h2><span class="sm">Make An Nur feel like yours</span></div>
+    <div class="sett-group">
+      <div class="sett-group-title">Appearance</div>
+      <div class="sett-row">
+        <div class="sett-row-info"><div class="sett-row-label">Color theme</div><div class="sett-row-sub">Choose the light or dark reading palette. Your choice is saved on this device.</div></div>
+        <button class="sett-danger-btn" onclick="toggleTheme()" aria-label="Switch light and dark theme">Switch theme</button>
+      </div>
+    </div>
+    <div class="sett-group">
+      <div class="sett-group-title">About this space</div>
+      <div class="sett-row">
+        <div class="sett-row-info"><div class="sett-row-label">An Nur · النور</div><div class="sett-row-sub">A free companion for Qur'an, remembrance, prayer, and reflection. No account is needed to use the core features.</div></div>
+      </div>
+      <div class="sett-row">
+        <div class="sett-row-info"><div class="sett-row-label">Your reading progress</div><div class="sett-row-sub">Reading progress and saved ayat remain on this device.</div></div>
+        <button class="sett-danger-btn" onclick="goPage('surahs')">Open Qur'an</button>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -1126,18 +1385,32 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
 
 <!-- MINI PLAYER -->
 <div class="mini-player" id="miniPlayer">
-  <div class="mp-ico">ن</div>
+  <div class="mp-ico" aria-hidden="true">ن</div>
   <div class="mp-info">
     <div class="mp-ref" id="mpRef">An Nur</div>
     <div class="mp-ar" id="mpAr">—</div>
+    <div class="mp-reciter-label" id="mpReciter">Mishary Alafasy · Murattal</div>
   </div>
-  <div class="mp-prog" id="mpProg" onclick="seekMini(event,this)">
-    <div class="mp-fill" id="mpFill"></div>
+  <div class="mp-controls">
+    <button class="mp-skip" onclick="skipAudio(-1)" aria-label="Previous surah or ayah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 9 12l10 7V5ZM5 5v14"/></svg></button>
+    <button class="mp-play" id="mpPlay" onclick="toggleMiniPP()" aria-label="Play or pause">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <button class="mp-skip" onclick="skipAudio(1)" aria-label="Next surah or ayah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 10 7-10 7V5Zm14 0v14"/></svg></button>
   </div>
-  <button class="mp-play" id="mpPlay" onclick="toggleMiniPP()">
-    <svg width="10" height="12" viewBox="0 0 11 13" fill="white"><path d="M2 1.5l8 5-8 5z"/></svg>
-  </button>
-  <button class="mp-close2" onclick="closeMiniPlayer()">
+  <button class="mp-mode" id="mpContinuous" onclick="toggleContinuousPlayback()" aria-pressed="true" title="Automatically continue through ayat and surahs">Continuous · On</button>
+  <button class="mp-repeat" id="mpRepeat" onclick="toggleRepeatSurah()" aria-pressed="false" title="Repeat the current surah or ayah">Repeat · Off</button>
+  <select class="mp-speed" id="mpSpeed" aria-label="Playback speed" onchange="setAudioRate(this.value)">
+    <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+  </select>
+  <select class="mp-reciter-select" id="mpReciterSelect" aria-label="Choose reciter" onchange="chRec(this.value)"></select>
+  <div class="mp-progress-wrap">
+    <span class="mp-time" id="mpTime">0:00 / 0:00</span>
+    <div class="mp-prog" id="mpProg" onclick="seekMini(event,this)" onkeydown="seekMiniKey(event,this)" role="slider" aria-label="Recitation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00" tabindex="0">
+      <div class="mp-fill" id="mpFill"></div>
+    </div>
+  </div>
+  <button class="mp-close2" onclick="closeMiniPlayer()" aria-label="Stop recitation">
     <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>
   </button>
 </div>
@@ -1157,7 +1430,7 @@ footer{border-top:.5px solid var(--bd1);padding:2rem clamp(1rem,4vw,2rem);margin
 <script src="data.js"></script>
 <script src="content-plus.js"></script>
 <script src="quran-full.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=9"></script>
 <script src="firebase-community.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
